@@ -62,7 +62,7 @@
                    TextWrapping="Wrap"
                    ScrollViewer.VerticalScrollBarVisibility="Auto"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                   FontFamily="Consolas,Menlo,monospace" />
+                   FontFamily="fonts:Inter#Inter" />
         </Grid>
       </Border>
     </Grid>
