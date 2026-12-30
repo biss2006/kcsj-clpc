@@ -84,7 +84,8 @@ public partial class MainWindow : Window
                 LogService.AddLog(
                     $"第{item.Index}段 {item.FromPoint}->{item.ToPoint}：" +
                     $"v = {item.Residual:F6}，平差后高差 = {item.AdjustedHeightDiff:F6}，" +
-                    $"中误差 = ±{FormatValue(item.AdjustedHeightDiffError, 6)} m");
+                    $"中误差 = ±{FormatValue(item.AdjustedHeightDiffError, 6)} m，" +
+                    $"标准化残差 = {FormatValue(item.StandardizedResidual, 3)}");
             }
 
             await DialogWindow.ShowMessageAsync(this, "开始平差", "间接平差计算完成。");

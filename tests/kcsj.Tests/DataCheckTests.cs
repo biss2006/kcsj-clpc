@@ -25,4 +25,27 @@ public class DataCheckTests
 
         Assert.DoesNotContain(result.Warnings, warning => warning.Contains("重复"));
     }
+
+    [Fact]
+    public void Check_ReportsLoopClosureAndKnownPointRoute()
+    {
+        List<KnownPoint> known =
+        [
+            new KnownPoint("A", 0.0),
+            new KnownPoint("B", 2.0)
+        ];
+        List<Observation> observations =
+        [
+            new Observation("A", "P", 1.0, 1.0),
+            new Observation("P", "B", 0.8, 2.0),
+            new Observation("A", "P", 1.05, 3.0)
+        ];
+
+        DataCheckResult result = DataCheck.Check(known, observations);
+
+        Assert.True(result.IsValid);
+        Assert.Contains(result.Infos, info => info.Contains("闭合环"));
+        Assert.Contains(result.Infos, info => info.Contains("A -> B"));
+        Assert.Contains(result.Infos, info => info.Contains("不符值"));
+    }
 }

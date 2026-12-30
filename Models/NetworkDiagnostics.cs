@@ -9,6 +9,9 @@ public sealed class LoopClosureResult
 
     public double TotalDistanceKm { get; }
 
+    /// <summary>按当前定权模型计算的闭合差权倒数。</summary>
+    public double ClosureCofactor { get; set; }
+
     public double NormalizedMisclosure =>
         TotalDistanceKm > 0 ? Misclosure / Math.Sqrt(TotalDistanceKm) : double.NaN;
 
@@ -20,6 +23,7 @@ public sealed class LoopClosureResult
         ObservationIndices = observationIndices;
         Misclosure = misclosure;
         TotalDistanceKm = totalDistanceKm;
+        ClosureCofactor = totalDistanceKm;
     }
 }
 
@@ -39,6 +43,9 @@ public sealed class KnownPointClosureResult
 
     public double RouteDistanceKm { get; }
 
+    /// <summary>按当前定权模型计算的路线高差权倒数。</summary>
+    public double ClosureCofactor { get; set; }
+
     public IReadOnlyList<int> ObservationIndices { get; }
 
     public KnownPointClosureResult(
@@ -56,6 +63,7 @@ public sealed class KnownPointClosureResult
         KnownHeightDifference = knownHeightDifference;
         Misclosure = misclosure;
         RouteDistanceKm = routeDistanceKm;
+        ClosureCofactor = routeDistanceKm;
         ObservationIndices = observationIndices;
     }
 }

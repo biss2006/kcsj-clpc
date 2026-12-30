@@ -13,6 +13,8 @@ namespace kcsj.Models
         /// </summary>
         public double Sigma0 { get; set; }
 
+        public WeightModel WeightModel { get; set; } = WeightModel.Distance;
+
         /// <summary>
         /// 法方程条件数估计
         /// </summary>

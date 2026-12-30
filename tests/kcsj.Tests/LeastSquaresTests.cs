@@ -184,4 +184,27 @@ public class LeastSquaresTests
         Assert.Equal(-0.1, closure.Misclosure, 10);
         Assert.Equal(2.0, closure.RouteDistanceKm, 10);
     }
+
+    [Fact]
+    public void Adjust_LowOutlierThreshold_ReportsClosureWarning()
+    {
+        List<KnownPoint> known =
+        [
+            new KnownPoint("A", 0.0)
+        ];
+        List<Observation> observations =
+        [
+            new Observation("A", "P", 1.0, 1.0),
+            new Observation("P", "Q", 1.0, 1.0),
+            new Observation("Q", "A", -2.1, 1.0)
+        ];
+
+        LeastSquaresResult result = LeastSquaresAdjustmentService.Adjust(
+            known,
+            observations,
+            new AdjustmentOptions { OutlierWarningThreshold = 0.5 });
+
+        Assert.Contains(result.Warnings, warning => warning.Contains("闭合环"));
+        Assert.Equal(3.0, result.LoopClosures[0].ClosureCofactor, 10);
+    }
 }

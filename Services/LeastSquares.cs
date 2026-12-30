@@ -216,11 +216,22 @@ namespace kcsj.Services
                 UnknownCount = unknownCount,
                 Redundancy = redundancy,
                 Sigma0 = sigma0,
+                WeightModel = options.WeightModel,
                 ConditionNumber = conditionNumber
             };
 
             result.LoopClosures.AddRange(topology.LoopClosures);
             result.KnownPointClosures.AddRange(topology.KnownPointClosures);
+
+            foreach (LoopClosureResult closure in result.LoopClosures)
+            {
+                closure.ClosureCofactor = closure.ObservationIndices.Sum(index => 1.0 / weights[index]);
+            }
+
+            foreach (KnownPointClosureResult closure in result.KnownPointClosures)
+            {
+                closure.ClosureCofactor = closure.ObservationIndices.Sum(index => 1.0 / weights[index]);
+            }
 
             if (options.ConditionNumberWarningThreshold > 0 &&
                 double.IsFinite(conditionNumber) &&
@@ -231,6 +242,32 @@ namespace kcsj.Services
                     $"{options.ConditionNumberWarningThreshold:E3}，结果可能存在数值误差。";
                 result.Warnings.Add(message);
                 LogService.AddLog("[警告] " + message);
+            }
+
+            if (!double.IsNaN(sigma0))
+            {
+                foreach (LoopClosureResult closure in result.LoopClosures)
+                {
+                    AddClosureWarningIfNeeded(
+                        result,
+                        options,
+                        sigma0,
+                        closure.Misclosure,
+                        closure.ClosureCofactor,
+                        $"闭合环（观测 {FormatObservationIndices(closure.ObservationIndices)}）");
+                }
+
+                foreach (KnownPointClosureResult closure in result.KnownPointClosures)
+                {
+                    AddClosureWarningIfNeeded(
+                        result,
+                        options,
+                        sigma0,
+                        closure.Misclosure,
+                        closure.ClosureCofactor,
+                        $"已知点 {closure.FromPoint} -> {closure.ToPoint} 附合路线" +
+                        $"（观测 {FormatObservationIndices(closure.ObservationIndices)}）");
+                }
             }
 
             foreach ((string pointName, double elevation) in knownElevations)
@@ -319,11 +356,55 @@ namespace kcsj.Services
             }
             else
             {
-                LogService.AddLog($"单位权中误差：{sigma0:F6} m/√km");
+                string sigmaUnit = options.WeightModel switch
+                {
+                    WeightModel.Distance => "m/√km",
+                    WeightModel.StationCount => "m/√测站",
+                    _ => "m"
+                };
+                LogService.AddLog($"单位权中误差：{sigma0:F6} {sigmaUnit}");
             }
 
             return result;
         }
+
+        private static void AddClosureWarningIfNeeded(
+            LeastSquaresResult result,
+            AdjustmentOptions options,
+            double sigma0,
+            double misclosure,
+            double closureCofactor,
+            string description)
+        {
+            if (options.OutlierWarningThreshold <= 0 ||
+                closureCofactor <= 0 ||
+                sigma0 <= 0)
+            {
+                return;
+            }
+
+            double denominator = sigma0 * Math.Sqrt(closureCofactor);
+            if (!double.IsFinite(denominator) || denominator <= 0)
+            {
+                return;
+            }
+
+            double standardizedClosure = misclosure / denominator;
+            if (Math.Abs(standardizedClosure) <= options.OutlierWarningThreshold)
+            {
+                return;
+            }
+
+            string message =
+                $"{description} 的闭合差为 {misclosure:F6} m，标准化闭合差为 " +
+                $"{standardizedClosure:F3}，超过阈值 {options.OutlierWarningThreshold:F1}，" +
+                "可能存在粗差或已知点高程不一致。";
+            result.Warnings.Add(message);
+            LogService.AddLog("[警告] " + message);
+        }
+
+        private static string FormatObservationIndices(IReadOnlyList<int> indices) =>
+            string.Join(", ", indices.Select(index => (index + 1).ToString()));
 
         private static Dictionary<string, double> ValidateKnownPoints(
             List<KnownPoint> knownPoints)

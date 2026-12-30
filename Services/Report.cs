@@ -14,6 +14,7 @@ namespace kcsj.Services
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
             builder.AppendLine();
 
             builder.AppendLine("一、未知点高程平差值");
@@ -29,14 +30,34 @@ namespace kcsj.Services
             builder.AppendLine();
 
             builder.AppendLine("二、高差平差值");
-            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t中误差(m)");
+            builder.AppendLine(
+                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t中误差(m)\t标准化残差");
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
-                    $"{observationResult.Index}\t{observationResult.FromPoint}\t{observationResult.ToPoint}\t" +
+                    $"{observationResult.Index}\t{observationResult.FromPoint}\t" +
+                    $"{observationResult.ToPoint}\t" +
                     $"{observationResult.ObservedHeightDiff:F6}\t{observationResult.Residual:F6}\t" +
                     $"{observationResult.AdjustedHeightDiff:F6}\t" +
-                    $"{FormatValue(observationResult.AdjustedHeightDiffError, 6)}");
+                    $"{FormatValue(observationResult.AdjustedHeightDiffError, 6)}\t" +
+                    $"{FormatValue(observationResult.StandardizedResidual, 3)}");
+            }
+
+            if (result.LoopClosures.Count > 0 || result.KnownPointClosures.Count > 0)
+            {
+                builder.AppendLine();
+                builder.AppendLine("三、闭合差检核");
+                AppendClosureDiagnostics(builder, result);
+            }
+
+            if (result.Warnings.Count > 0)
+            {
+                builder.AppendLine();
+                builder.AppendLine("四、警告信息");
+                foreach (string warning in result.Warnings)
+                {
+                    builder.AppendLine(warning);
+                }
             }
 
             return builder.ToString();
@@ -67,7 +88,8 @@ namespace kcsj.Services
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
-                    $"{observationResult.Index}\t{observationResult.FromPoint}\t{observationResult.ToPoint}\t" +
+                    $"{observationResult.Index}\t{observationResult.FromPoint}\t" +
+                    $"{observationResult.ToPoint}\t" +
                     $"{observationResult.AdjustedHeightDiff:F6}\t" +
                     $"{FormatValue(observationResult.AdjustedHeightDiffError, 6)}");
             }
@@ -93,6 +115,7 @@ namespace kcsj.Services
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
             builder.AppendLine();
 
             builder.AppendLine("二、已知点数据");
@@ -104,13 +127,14 @@ namespace kcsj.Services
             builder.AppendLine();
 
             builder.AppendLine("三、原始观测数据");
-            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t距离(km)");
+            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t距离(km)\t测站数");
             for (int i = 0; i < observations.Count; i++)
             {
                 Observation observation = observations[i];
+                string stations = observation.StationCount?.ToString() ?? "-";
                 builder.AppendLine(
                     $"{i + 1}\t{observation.FromPoint}\t{observation.ToPoint}\t" +
-                    $"{observation.HeightDiff:F6}\t{observation.Distance:F4}");
+                    $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t{stations}");
             }
             builder.AppendLine();
 
@@ -123,18 +147,78 @@ namespace kcsj.Services
             builder.AppendLine();
 
             builder.AppendLine("六、观测改正数");
-            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t权");
+            builder.AppendLine(
+                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t权\t" +
+                "残差协因数 Qvv\t冗余度贡献 r_i\t标准化残差");
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
-                    $"{observationResult.Index}\t{observationResult.FromPoint}\t{observationResult.ToPoint}\t" +
+                    $"{observationResult.Index}\t{observationResult.FromPoint}\t" +
+                    $"{observationResult.ToPoint}\t" +
                     $"{observationResult.ObservedHeightDiff:F6}\t{observationResult.Residual:F6}\t" +
                     $"{observationResult.AdjustedHeightDiff:F6}\t{observationResult.Distance:F4}\t" +
-                    $"{observationResult.Weight:F6}");
+                    $"{observationResult.Weight:F6}\t{observationResult.ResidualCofactor:F6}\t" +
+                    $"{observationResult.RedundancyContribution:F6}\t" +
+                    $"{FormatValue(observationResult.StandardizedResidual, 3)}");
+            }
+            builder.AppendLine();
+
+            builder.AppendLine("七、闭合差检核");
+            AppendClosureDiagnostics(builder, result);
+            builder.AppendLine();
+
+            if (result.Warnings.Count > 0)
+            {
+                builder.AppendLine("八、警告信息");
+                foreach (string warning in result.Warnings)
+                {
+                    builder.AppendLine(warning);
+                }
             }
 
             return builder.ToString();
         }
+
+        private static void AppendClosureDiagnostics(
+            StringBuilder builder,
+            LeastSquaresResult result)
+        {
+            if (result.LoopClosures.Count == 0 && result.KnownPointClosures.Count == 0)
+            {
+                builder.AppendLine("未检测到闭合环或已知点附合路线。");
+                return;
+            }
+
+            if (result.LoopClosures.Count > 0)
+            {
+                builder.AppendLine("闭合环\t闭合差(m)\t路线总长(km)\t归一化闭合差(m/√km)");
+                foreach (LoopClosureResult closure in result.LoopClosures)
+                {
+                    string indices = string.Join(
+                        ", ", closure.ObservationIndices.Select(index => index + 1));
+                    builder.AppendLine(
+                        $"{indices}\t{closure.Misclosure:F6}\t" +
+                        $"{closure.TotalDistanceKm:F4}\t{closure.NormalizedMisclosure:F6}");
+                }
+            }
+
+            if (result.KnownPointClosures.Count > 0)
+            {
+                builder.AppendLine(
+                    "已知点附合路线\t推算高差(m)\t已知高差(m)\t不符值(m)\t路线长(km)");
+                foreach (KnownPointClosureResult closure in result.KnownPointClosures)
+                {
+                    builder.AppendLine(
+                        $"{closure.FromPoint} -> {closure.ToPoint}\t" +
+                        $"{closure.ObservedHeightDifference:F6}\t" +
+                        $"{closure.KnownHeightDifference:F6}\t" +
+                        $"{closure.Misclosure:F6}\t{closure.RouteDistanceKm:F4}");
+                }
+            }
+        }
+
+        private static string FormatScientific(double value) =>
+            double.IsFinite(value) ? value.ToString("E3") : "无法计算";
 
         private static string FormatValue(double value, int digits)
         {

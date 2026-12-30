@@ -113,7 +113,7 @@ namespace kcsj.Services
             List<Observation> observations,
             DataCheckResult result)
         {
-            var edges = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var edges = new HashSet<EdgeKey>(EdgeKeyComparer.Instance);
 
             for (int i = 0; i < observations.Count; i++)
             {
@@ -158,9 +158,9 @@ namespace kcsj.Services
                     result.Errors.Add($"第 {i + 1} 条观测测站数必须大于 0。");
                 }
 
-                string edge = string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0
-                    ? from + "\u001f" + to
-                    : to + "\u001f" + from;
+                EdgeKey edge = string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0
+                    ? new EdgeKey(from, to)
+                    : new EdgeKey(to, from);
 
                 if (!edges.Add(edge))
                 {
@@ -179,78 +179,40 @@ namespace kcsj.Services
                 return;
             }
 
-            var knownNames = new HashSet<string>(
-                knownPoints.Select(p => p.Name.Trim()),
-                StringComparer.OrdinalIgnoreCase);
+            NetworkTopology topology = NetworkTopology.Build(knownPoints, observations);
 
-            var allNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (KnownPoint point in knownPoints)
+            foreach (string name in topology.UnconnectedPoints
+                         .OrderBy(item => item, StringComparer.OrdinalIgnoreCase))
             {
-                allNames.Add(point.Name.Trim());
+                result.Errors.Add($"点 {name} 没有与任何已知点连通。");
             }
 
-            foreach (Observation obs in observations)
+            result.Infos.Add($"总点数：{topology.AllPointNames.Count}");
+            result.Infos.Add($"未知点数：{topology.UnknownNames.Count}");
+
+            foreach (LoopClosureResult closure in topology.LoopClosures)
             {
-                allNames.Add(obs.FromPoint.Trim());
-                allNames.Add(obs.ToPoint.Trim());
+                string indices = FormatObservationIndices(closure.ObservationIndices);
+                result.Infos.Add(
+                    $"闭合环（观测 {indices}）：闭合差 = {closure.Misclosure:F6} m，" +
+                    $"路线总长 = {closure.TotalDistanceKm:F4} km，" +
+                    $"归一化闭合差 = {closure.NormalizedMisclosure:F6} m/√km");
             }
 
-            var graph = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (string name in allNames)
+            foreach (KnownPointClosureResult closure in topology.KnownPointClosures)
             {
-                graph[name] = new List<string>();
+                string indices = FormatObservationIndices(closure.ObservationIndices);
+                result.Infos.Add(
+                    $"已知点 {closure.FromPoint} -> {closure.ToPoint} 附合路线" +
+                    $"（观测 {indices}）：推算高差 = {closure.ObservedHeightDifference:F6} m，" +
+                    $"已知高差 = {closure.KnownHeightDifference:F6} m，" +
+                    $"不符值 = {closure.Misclosure:F6} m，" +
+                    $"路线长 = {closure.RouteDistanceKm:F4} km");
             }
-
-            foreach (Observation obs in observations)
-            {
-                string from = obs.FromPoint.Trim();
-                string to = obs.ToPoint.Trim();
-
-                graph[from].Add(to);
-                graph[to].Add(from);
-            }
-
-            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var queue = new Queue<string>();
-
-            foreach (string knownName in knownNames)
-            {
-                if (graph.ContainsKey(knownName))
-                {
-                    visited.Add(knownName);
-                    queue.Enqueue(knownName);
-                }
-            }
-
-            while (queue.Count > 0)
-            {
-                string current = queue.Dequeue();
-
-                foreach (string next in graph[current])
-                {
-                    if (!visited.Contains(next))
-                    {
-                        visited.Add(next);
-                        queue.Enqueue(next);
-                    }
-                }
-            }
-
-            foreach (string name in allNames)
-            {
-                if (!visited.Contains(name))
-                {
-                    result.Errors.Add($"点 {name} 没有与任何已知点连通。");
-                }
-            }
-
-            int unknownCount = allNames.Count(name => !knownNames.Contains(name));
-
-            result.Infos.Add($"总点数：{allNames.Count}");
-            result.Infos.Add($"未知点数：{unknownCount}");
         }
+
+        private static string FormatObservationIndices(IReadOnlyList<int> indices) =>
+            string.Join(", ", indices.Select(index => (index + 1).ToString()));
 
         private static void CheckRedundancy(
             List<KnownPoint> knownPoints,
@@ -293,6 +255,22 @@ namespace kcsj.Services
             {
                 result.Warnings.Add("多余观测数为 0，无法进行精度评定。");
             }
+        }
+
+        private readonly record struct EdgeKey(string First, string Second);
+
+        private sealed class EdgeKeyComparer : IEqualityComparer<EdgeKey>
+        {
+            public static EdgeKeyComparer Instance { get; } = new();
+
+            public bool Equals(EdgeKey x, EdgeKey y) =>
+                StringComparer.OrdinalIgnoreCase.Equals(x.First, y.First) &&
+                StringComparer.OrdinalIgnoreCase.Equals(x.Second, y.Second);
+
+            public int GetHashCode(EdgeKey obj) =>
+                HashCode.Combine(
+                    StringComparer.OrdinalIgnoreCase.GetHashCode(obj.First),
+                    StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Second));
         }
     }
 }
