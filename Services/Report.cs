@@ -195,9 +195,13 @@ namespace kcsj.Services
             AppendClosureDiagnostics(builder, result);
             builder.AppendLine();
 
+            builder.AppendLine("八、未知点高程协方差矩阵 (m²)");
+            AppendCovarianceMatrix(builder, result);
+            builder.AppendLine();
+
             if (result.Warnings.Count > 0)
             {
-                builder.AppendLine("八、警告信息");
+                builder.AppendLine("九、警告信息");
                 foreach (string warning in result.Warnings)
                 {
                     builder.AppendLine(warning);
@@ -242,6 +246,32 @@ namespace kcsj.Services
                         $"{closure.KnownHeightDifference:F6}\t" +
                         $"{closure.Misclosure:F6}\t{closure.RouteDistanceKm:F4}");
                 }
+            }
+        }
+
+        private static void AppendCovarianceMatrix(
+            StringBuilder builder,
+            LeastSquaresResult result)
+        {
+            if (result.CovarianceMatrix is null || result.UnknownPointNames.Count == 0)
+            {
+                builder.AppendLine("无法计算协方差矩阵（可能没有多余观测）。");
+                return;
+            }
+
+            builder.Append("点名\t");
+            builder.AppendLine(string.Join("\t", result.UnknownPointNames));
+
+            for (int row = 0; row < result.UnknownPointNames.Count; row++)
+            {
+                builder.Append(result.UnknownPointNames[row]);
+                for (int column = 0; column < result.UnknownPointNames.Count; column++)
+                {
+                    builder.Append('\t');
+                    builder.Append(result.CovarianceMatrix[row, column].ToString("F8"));
+                }
+
+                builder.AppendLine();
             }
         }
 
