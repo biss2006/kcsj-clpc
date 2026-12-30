@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_NotAvailable" xml:space="preserve">
+    <value>无法计算</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="WarningPrefix" xml:space="preserve">
+    <value>[警告] </value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Dialog_Confirm" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Action_DataInput" xml:space="preserve">
+    <value>数据输入</value>
+  </data>
+  <data name="Action_CheckData" xml:space="preserve">
+    <value>数据检查</value>
+  </data>
+  <data name="Action_RunAdjustment" xml:space="preserve">
+    <value>开始平差</value>
+  </data>
+  <data name="Action_ShowResult" xml:space="preserve">
+    <value>查看结果</value>
+  </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>输出报告</value>
+  </data>
+  <data name="Action_ClearLog" xml:space="preserve">
+    <value>清除日志</value>
+  </data>
+  <data name="Menu_DataManagement" xml:space="preserve">
+    <value>数据管理</value>
+  </data>
+  <data name="Menu_ImportFromFile" xml:space="preserve">
+    <value>从文件导入</value>
+  </data>
+  <data name="Menu_ManualInput" xml:space="preserve">
+    <value>手动输入</value>
+  </data>
+  <data name="Menu_ClearData" xml:space="preserve">
+    <value>删除当前数据</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Language_Chinese" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="Language_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="MainWindow_Title" xml:space="preserve">
+    <value>水准网平差程序</value>
+  </data>
+  <data name="MainWindow_Subtitle" xml:space="preserve">
+    <value>基于 Avalonia 的跨平台水准测量间接平差工具</value>
+  </data>
+  <data name="MainWindow_RunLog" xml:space="preserve">
+    <value>运行日志</value>
+  </data>
+  <data name="MainWindow_StatusNoData" xml:space="preserve">
+    <value>当前未加载数据</value>
+  </data>
+  <data name="MainWindow_StatusData" xml:space="preserve">
+    <value>数据来源：{0}　已知点：{1}　观测：{2}</value>
+  </data>
+  <data name="Label_WeightModel" xml:space="preserve">
+    <value>定权方式</value>
+  </data>
+  <data name="Label_RobustEstimation" xml:space="preserve">
+    <value>抗差估计</value>
+  </data>
+  <data name="WeightModel_Option_Distance" xml:space="preserve">
+    <value>按距离 (1/S)</value>
+  </data>
+  <data name="WeightModel_Option_StationCount" xml:space="preserve">
+    <value>按测站数 (1/N)</value>
+  </data>
+  <data name="WeightModel_Option_UnitWeight" xml:space="preserve">
+    <value>等权 (1)</value>
+  </data>
+  <data name="WeightModel_Option_CustomWeight" xml:space="preserve">
+    <value>自定义权</value>
+  </data>
+  <data name="Robust_Option_None" xml:space="preserve">
+    <value>不启用</value>
+  </data>
+  <data name="Robust_Option_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Option_Tukey" xml:space="preserve">
+    <value>Tukey</value>
+  </data>
+  <data name="ResultWindow_Title" xml:space="preserve">
+    <value>平差结果</value>
+  </data>
+  <data name="DataInput_Title" xml:space="preserve">
+    <value>数据输入</value>
+  </data>
+  <data name="DataInput_StatusPrompt" xml:space="preserve">
+    <value>请选择文件或切换到手动输入。</value>
+  </data>
+  <data name="DataInput_TabImportFile" xml:space="preserve">
+    <value>从文件导入</value>
+  </data>
+  <data name="DataInput_TabManualInput" xml:space="preserve">
+    <value>手动输入</value>
+  </data>
+  <data name="DataInput_KnownFileLabel" xml:space="preserve">
+    <value>已知点文件</value>
+  </data>
+  <data name="DataInput_ObservationFileLabel" xml:space="preserve">
+    <value>观测数据文件</value>
+  </data>
+  <data name="DataInput_PathPlaceholder" xml:space="preserve">
+    <value>请选择 TXT 文件</value>
+  </data>
+  <data name="DataInput_Browse" xml:space="preserve">
+    <value>浏览…</value>
+  </data>
+  <data name="DataInput_PreviewData" xml:space="preserve">
+    <value>预览数据</value>
+  </data>
+  <data name="DataInput_ImportData" xml:space="preserve">
+    <value>导入数据</value>
+  </data>
+  <data name="DataInput_KnownPreviewLabel" xml:space="preserve">
+    <value>已知点预览</value>
+  </data>
+  <data name="DataInput_ObservationPreviewLabel" xml:space="preserve">
+    <value>观测数据预览</value>
+  </data>
+  <data name="DataInput_ManualHint" xml:space="preserve">
+    <value>每行一条数据，可使用空格、Tab 或逗号分隔；空行以及以 # 或 // 开头的行会被忽略。</value>
+  </data>
+  <data name="DataInput_ManualKnownLabel" xml:space="preserve">
+    <value>已知点（点名 高程）</value>
+  </data>
+  <data name="DataInput_ManualKnownPlaceholder" xml:space="preserve">
+    <value>例如：
+BM1 100.0000</value>
+  </data>
+  <data name="DataInput_ManualObservationLabel" xml:space="preserve">
+    <value>观测数据（起点 终点 高差 距离(km) [测站数] [权]）</value>
+  </data>
+  <data name="DataInput_ManualObservationPlaceholder" xml:space="preserve">
+    <value>例如：
+BM1 P1 1.2345 2.5</value>
+  </data>
+  <data name="DataInput_CheckAndPreview" xml:space="preserve">
+    <value>检查并预览</value>
+  </data>
+  <data name="DataInput_SaveData" xml:space="preserve">
+    <value>保存数据</value>
+  </data>
+  <data name="DataInput_TextFileType" xml:space="preserve">
+    <value>文本文件</value>
+  </data>
+  <data name="DataInput_PickKnownFileTitle" xml:space="preserve">
+    <value>选择已知点高程文件</value>
+  </data>
+  <data name="DataInput_PickObservationFileTitle" xml:space="preserve">
+    <value>选择观测数据文件</value>
+  </data>
+  <data name="DataInput_PreviewComplete" xml:space="preserve">
+    <value>预览完成：{0} 个已知点，{1} 条观测。</value>
+  </data>
+  <data name="DataInput_ManualCheckPassed" xml:space="preserve">
+    <value>手动输入检查通过：{0} 个已知点，{1} 条观测。</value>
+  </data>
+  <data name="DataInput_ManualPreviewTitle" xml:space="preserve">
+    <value>手动输入预览</value>
+  </data>
+  <data name="DataInput_InputErrorTitle" xml:space="preserve">
+    <value>输入错误</value>
+  </data>
+  <data name="DataInput_SelectKnownFileFirst" xml:space="preserve">
+    <value>请先选择已知点高程文件。</value>
+  </data>
+  <data name="DataInput_SelectObservationFileFirst" xml:space="preserve">
+    <value>请先选择观测数据文件。</value>
+  </data>
+  <data name="Dialog_DataPreviewFailedTitle" xml:space="preserve">
+    <value>数据预览失败</value>
+  </data>
+  <data name="Dialog_ImportFailedTitle" xml:space="preserve">
+    <value>导入失败</value>
+  </data>
+  <data name="DataSource_FileImport" xml:space="preserve">
+    <value>文件导入</value>
+  </data>
+  <data name="DataSource_ManualInput" xml:space="preserve">
+    <value>手动输入</value>
+  </data>
+  <data name="Log_AppStarted" xml:space="preserve">
+    <value>程序启动成功。当前界面框架：Avalonia。</value>
+  </data>
+  <data name="Log_FilePreviewSuccess" xml:space="preserve">
+    <value>文件数据预览成功。</value>
+  </data>
+  <data name="Log_DataPreviewFailed" xml:space="preserve">
+    <value>数据预览失败：{0}</value>
+  </data>
+  <data name="Log_FileImportSuccess" xml:space="preserve">
+    <value>文件数据导入成功。</value>
+  </data>
+  <data name="Log_ImportFailed" xml:space="preserve">
+    <value>导入失败：{0}</value>
+  </data>
+  <data name="Log_ManualCheckFailed" xml:space="preserve">
+    <value>手动输入检查失败：{0}</value>
+  </data>
+  <data name="Log_ManualDataSaved" xml:space="preserve">
+    <value>手动输入数据已保存。</value>
+  </data>
+  <data name="Log_ManualSaveError" xml:space="preserve">
+    <value>手动输入数据时发生错误：{0}</value>
+  </data>
+  <data name="DataCheck_PassedDialog" xml:space="preserve">
+    <value>数据检查通过，可以进行平差计算。</value>
+  </data>
+  <data name="DataCheck_FailedDialog" xml:space="preserve">
+    <value>数据检查未通过，请查看日志信息。</value>
+  </data>
+  <data name="MainWindow_NoDataPrompt" xml:space="preserve">
+    <value>请先导入或输入已知点和观测数据。</value>
+  </data>
+  <data name="Log_PointAdjusted" xml:space="preserve">
+    <value>{0} 平差高程 = {1:F4} m，中误差 = ±{2} m</value>
+  </data>
+  <data name="Log_ObservationAdjusted" xml:space="preserve">
+    <value>第{0}段 {1}-&gt;{2}：v = {3:F6}，平差后高差 = {4:F6}，中误差 = ±{5} m，标准化残差 = {6}</value>
+  </data>
+  <data name="Dialog_AdjustmentCompleted" xml:space="preserve">
+    <value>间接平差计算完成。</value>
+  </data>
+  <data name="Log_AdjustmentFailed" xml:space="preserve">
+    <value>平差失败：{0}</value>
+  </data>
+  <data name="Dialog_AdjustmentFailedTitle" xml:space="preserve">
+    <value>平差失败</value>
+  </data>
+  <data name="Dialog_NoResultMessage" xml:space="preserve">
+    <value>当前还没有平差结果，是否立即进行平差计算？</value>
+  </data>
+  <data name="Dialog_ExportFolderTitle" xml:space="preserve">
+    <value>选择成果文件和报告文件的输出目录</value>
+  </data>
+  <data name="Log_HeightFileExported" xml:space="preserve">
+    <value>高程成果文件已输出：{0}</value>
+  </data>
+  <data name="Log_SurveyFileExported" xml:space="preserve">
+    <value>高差成果文件已输出：{0}</value>
+  </data>
+  <data name="Log_ReportFileExported" xml:space="preserve">
+    <value>平差报告已输出：{0}</value>
+  </data>
+  <data name="Dialog_ExportCompletedMessage" xml:space="preserve">
+    <value>输出完成，是否打开输出目录？</value>
+  </data>
+  <data name="Log_ExportFailed" xml:space="preserve">
+    <value>输出报告失败：{0}</value>
+  </data>
+  <data name="Dialog_ExportFailedTitle" xml:space="preserve">
+    <value>输出报告失败</value>
+  </data>
+  <data name="Dialog_ClearDataTitle" xml:space="preserve">
+    <value>二次确认</value>
+  </data>
+  <data name="Dialog_ClearDataMessage" xml:space="preserve">
+    <value>确定要清空当前数据吗？</value>
+  </data>
+  <data name="Log_ClearDataCancelled" xml:space="preserve">
+    <value>用户取消清空数据。</value>
+  </data>
+  <data name="Dialog_AboutMessage" xml:space="preserve">
+    <value>水准测量间接平差程序
+使用 Avalonia 构建，支持 Windows、macOS 和 Linux。
+运行时：.NET 8</value>
+  </data>
+  <data name="Error_KnownPointsEmptyForSave" xml:space="preserve">
+    <value>已知点数据为空，不能保存数据。</value>
+  </data>
+  <data name="Error_ObservationsEmptyForSave" xml:space="preserve">
+    <value>观测数据为空，不能保存数据。</value>
+  </data>
+  <data name="Log_DataUpdated" xml:space="preserve">
+    <value>数据已更新，来源：{0}</value>
+  </data>
+  <data name="Log_KnownPointsCount" xml:space="preserve">
+    <value>已知点数量：{0}</value>
+  </data>
+  <data name="Log_ObservationsCount" xml:space="preserve">
+    <value>观测数据数量：{0}</value>
+  </data>
+  <data name="Log_DataCleared" xml:space="preserve">
+    <value>数据已清空。</value>
+  </data>
+  <data name="Report_ResultHeader" xml:space="preserve">
+    <value>========== 平差结果 ==========</value>
+  </data>
+  <data name="Report_ObservationCount" xml:space="preserve">
+    <value>观测数：{0}</value>
+  </data>
+  <data name="Report_UnknownCount" xml:space="preserve">
+    <value>未知点数：{0}</value>
+  </data>
+  <data name="Report_Redundancy" xml:space="preserve">
+    <value>多余观测数：{0}</value>
+  </data>
+  <data name="Report_Sigma0" xml:space="preserve">
+    <value>单位权中误差：{0}</value>
+  </data>
+  <data name="Report_WeightModel" xml:space="preserve">
+    <value>定权方式：{0}</value>
+  </data>
+  <data name="Report_RobustEstimation" xml:space="preserve">
+    <value>抗差估计：{0}（迭代 {1} 次）</value>
+  </data>
+  <data name="Report_ConditionNumber" xml:space="preserve">
+    <value>法方程条件数估计：{0}</value>
+  </data>
+  <data name="Report_WeakestPoint" xml:space="preserve">
+    <value>最弱点：{0}（中误差 ±{1} m）</value>
+  </data>
+  <data name="Report_SectionUnknownElevations" xml:space="preserve">
+    <value>一、未知点高程平差值</value>
+  </data>
+  <data name="Report_Header_UnknownElevations" xml:space="preserve">
+    <value>点名\t平差高程(m)\t中误差(m)</value>
+  </data>
+  <data name="Report_SectionAdjustedDiffs" xml:space="preserve">
+    <value>二、高差平差值</value>
+  </data>
+  <data name="Report_Header_AdjustedDiffs" xml:space="preserve">
+    <value>序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t中误差(m)\t标准化残差</value>
+  </data>
+  <data name="Report_SectionClosureCheck" xml:space="preserve">
+    <value>三、闭合差检核</value>
+  </data>
+  <data name="Report_SectionWarningsShort" xml:space="preserve">
+    <value>四、警告信息</value>
+  </data>
+  <data name="Report_Header_HeightText" xml:space="preserve">
+    <value>点名\t高程平差值(m)\t中误差(m)</value>
+  </data>
+  <data name="Report_Header_SurveyText" xml:space="preserve">
+    <value>序号\t起点\t终点\t高差平差值(m)\t中误差(m)</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>水准网平差报告</value>
+  </data>
+  <data name="Report_GeneratedAt" xml:space="preserve">
+    <value>生成时间：{0}</value>
+  </data>
+  <data name="Report_SectionBasicInfo" xml:space="preserve">
+    <value>一、基本信息</value>
+  </data>
+  <data name="Report_DataSource" xml:space="preserve">
+    <value>数据来源：{0}</value>
+  </data>
+  <data name="Report_KnownPointCount" xml:space="preserve">
+    <value>已知点数：{0}</value>
+  </data>
+  <data name="Report_SectionKnownPoints" xml:space="preserve">
+    <value>二、已知点数据</value>
+  </data>
+  <data name="Report_Header_KnownPoints" xml:space="preserve">
+    <value>点名\t高程(m)</value>
+  </data>
+  <data name="Report_SectionObservations" xml:space="preserve">
+    <value>三、原始观测数据</value>
+  </data>
+  <data name="Report_Header_Observations" xml:space="preserve">
+    <value>序号\t起点\t终点\t观测高差(m)\t距离(km)\t测站数\t权</value>
+  </data>
+  <data name="Report_SectionElevationResults" xml:space="preserve">
+    <value>四、高程成果</value>
+  </data>
+  <data name="Report_SectionHeightDiffResults" xml:space="preserve">
+    <value>五、高差成果</value>
+  </data>
+  <data name="Report_SectionCorrections" xml:space="preserve">
+    <value>六、观测改正数</value>
+  </data>
+  <data name="Report_Header_Corrections" xml:space="preserve">
+    <value>序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t基准权\t有效权\t抗差因子\t残差协因数 Qvv\t冗余度贡献 r_i\t标准化残差</value>
+  </data>
+  <data name="Report_SectionClosureFull" xml:space="preserve">
+    <value>七、闭合差检核</value>
+  </data>
+  <data name="Report_SectionCovariance" xml:space="preserve">
+    <value>八、未知点高程协方差矩阵 (m²)</value>
+  </data>
+  <data name="Report_SectionWarningsFull" xml:space="preserve">
+    <value>九、警告信息</value>
+  </data>
+  <data name="Report_NoClosures" xml:space="preserve">
+    <value>未检测到闭合环或已知点附合路线。</value>
+  </data>
+  <data name="Report_Header_LoopClosures" xml:space="preserve">
+    <value>闭合环\t闭合差(m)\t路线总长(km)\t归一化闭合差(m/√km)</value>
+  </data>
+  <data name="Report_Header_KnownPointClosures" xml:space="preserve">
+    <value>已知点附合路线\t推算高差(m)\t已知高差(m)\t不符值(m)\t路线长(km)</value>
+  </data>
+  <data name="Report_NoCovariance" xml:space="preserve">
+    <value>无法计算协方差矩阵（可能没有多余观测）。</value>
+  </data>
+  <data name="Report_Header_Covariance" xml:space="preserve">
+    <value>点名\t</value>
+  </data>
+  <data name="Unit_m_per_sqrt_km" xml:space="preserve">
+    <value>m/√km</value>
+  </data>
+  <data name="Unit_m_per_sqrt_station" xml:space="preserve">
+    <value>m/√测站</value>
+  </data>
+  <data name="Unit_m" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="WeightModel_Report_Distance" xml:space="preserve">
+    <value>按距离定权 (p = 1/S)</value>
+  </data>
+  <data name="WeightModel_Report_StationCount" xml:space="preserve">
+    <value>按测站数定权 (p = 1/N)</value>
+  </data>
+  <data name="WeightModel_Report_UnitWeight" xml:space="preserve">
+    <value>等权 (p = 1)</value>
+  </data>
+  <data name="WeightModel_Report_CustomWeight" xml:space="preserve">
+    <value>自定义权</value>
+  </data>
+  <data name="Robust_Report_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Report_Tukey" xml:space="preserve">
+    <value>Tukey 双权</value>
+  </data>
+  <data name="Robust_Report_None" xml:space="preserve">
+    <value>不启用</value>
+  </data>
+  <data name="Error_KnownPointsRequired" xml:space="preserve">
+    <value>已知点不能为空。</value>
+  </data>
+  <data name="Error_ObservationsRequired" xml:space="preserve">
+    <value>观测数据不能为空。</value>
+  </data>
+  <data name="Error_UnconnectedPoints" xml:space="preserve">
+    <value>点 {0} 没有与任何已知点连通。</value>
+  </data>
+  <data name="Error_NoUnknownPoints" xml:space="preserve">
+    <value>没有未知点，不需要进行间接平差。</value>
+  </data>
+  <data name="Error_InsufficientObservations" xml:space="preserve">
+    <value>观测数小于未知数，无法进行最小二乘平差。</value>
+  </data>
+  <data name="Error_InvalidWeight" xml:space="preserve">
+    <value>第 {0} 条观测的权不是有效正数。</value>
+  </data>
+  <data name="Log_RobustCompleted" xml:space="preserve">
+    <value>抗差估计（{0}）完成，迭代 {1} 次。</value>
+  </data>
+  <data name="Log_RobustNoRedundancy" xml:space="preserve">
+    <value>多余观测数为 0，无法进行抗差估计。</value>
+  </data>
+  <data name="Warning_ConditionNumber" xml:space="preserve">
+    <value>法方程条件数估计为 {0:E3}，超过阈值 {1:E3}，结果可能存在数值误差。</value>
+  </data>
+  <data name="Closure_LabelLoop" xml:space="preserve">
+    <value>闭合环（观测 {0}）</value>
+  </data>
+  <data name="Closure_LabelKnownRoute" xml:space="preserve">
+    <value>已知点 {0} -&gt; {1} 附合路线（观测 {2}）</value>
+  </data>
+  <data name="Error_NegativePointCofactor" xml:space="preserve">
+    <value>未知点 {0} 的协因数出现明显负值，法方程可能存在数值不稳定。</value>
+  </data>
+  <data name="Warning_OutlierResidual" xml:space="preserve">
+    <value>第 {0} 条观测（{1} -&gt; {2}）标准化残差为 {3:F3}，超过阈值 {4:F1}，可能存在粗差。</value>
+  </data>
+  <data name="Warning_RobustDownweighted" xml:space="preserve">
+    <value>第 {0} 条观测（{1} -&gt; {2}）在抗差估计中被降权（抗差因子 = {3:F3}），可能存在粗差。</value>
+  </data>
+  <data name="Log_AdjustmentCompleted" xml:space="preserve">
+    <value>间接平差计算完成。</value>
+  </data>
+  <data name="Log_ConditionNumber" xml:space="preserve">
+    <value>法方程条件数估计：{0:E3}</value>
+  </data>
+  <data name="Log_WeakestPoint" xml:space="preserve">
+    <value>最弱点：{0}，高程中误差 = ±{1:F4} m</value>
+  </data>
+  <data name="Log_Sigma0Unavailable" xml:space="preserve">
+    <value>单位权中误差：无法计算，多余观测数为 0。</value>
+  </data>
+  <data name="Log_Sigma0" xml:space="preserve">
+    <value>单位权中误差：{0:F6} {1}</value>
+  </data>
+  <data name="Error_NegativeAdjustedDiffCofactor" xml:space="preserve">
+    <value>观测高差协因数出现明显负值，法方程可能存在数值不稳定。</value>
+  </data>
+  <data name="Error_NegativeResidualCofactor" xml:space="preserve">
+    <value>观测残差协因数出现明显负值，法方程可能存在数值不稳定。</value>
+  </data>
+  <data name="Warning_Closure" xml:space="preserve">
+    <value>{0} 的闭合差为 {1:F6} m，标准化闭合差为 {2:F3}，超过阈值 {3:F1}，可能存在粗差或已知点高程不一致。</value>
+  </data>
+  <data name="Robust_Format_None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="Robust_Format_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Format_Tukey" xml:space="preserve">
+    <value>Tukey</value>
+  </data>
+  <data name="Error_KnownPointNull" xml:space="preserve">
+    <value>已知点数据中存在空项。</value>
+  </data>
+  <data name="Error_KnownPointEmptyName" xml:space="preserve">
+    <value>已知点数据中存在空点名。</value>
+  </data>
+  <data name="Error_KnownPointInvalidElevation" xml:space="preserve">
+    <value>已知点 {0} 的高程不是有效数字。</value>
+  </data>
+  <data name="Error_DuplicateKnownPoint" xml:space="preserve">
+    <value>已知点点名重复：{0}</value>
+  </data>
+  <data name="Error_ObservationNull" xml:space="preserve">
+    <value>第 {0} 条观测为空。</value>
+  </data>
+  <data name="Error_ObservationEmptyName" xml:space="preserve">
+    <value>第 {0} 条观测存在空点名。</value>
+  </data>
+  <data name="Error_ObservationSameEndpoints" xml:space="preserve">
+    <value>第 {0} 条观测起点和终点相同：{1}</value>
+  </data>
+  <data name="Error_ObservationInvalidHeightDiff" xml:space="preserve">
+    <value>第 {0} 条观测高差不是有效数字。</value>
+  </data>
+  <data name="Error_ObservationInvalidDistance" xml:space="preserve">
+    <value>第 {0} 条观测距离必须是大于 0 的有效数字。</value>
+  </data>
+  <data name="Error_ObservationInvalidStationCount" xml:space="preserve">
+    <value>第 {0} 条观测测站数必须大于 0。</value>
+  </data>
+  <data name="Error_ObservationInvalidCustomWeight" xml:space="preserve">
+    <value>第 {0} 条观测自定义权必须是大于 0 的有效数字。</value>
+  </data>
+  <data name="Error_ObservationMissingStationCount" xml:space="preserve">
+    <value>第 {0} 条观测缺少测站数，无法按测站数定权。</value>
+  </data>
+  <data name="Error_ObservationMissingCustomWeight" xml:space="preserve">
+    <value>第 {0} 条观测缺少自定义权，无法按自定义权定权。</value>
+  </data>
+  <data name="Error_OutlierThresholdNegative" xml:space="preserve">
+    <value>粗差提示阈值不能小于 0。</value>
+  </data>
+  <data name="Error_ConditionThresholdNegative" xml:space="preserve">
+    <value>条件数警告阈值不能小于 0。</value>
+  </data>
+  <data name="Error_UnsupportedWeightModel" xml:space="preserve">
+    <value>不支持的定权模型。</value>
+  </data>
+  <data name="Error_UnsupportedRobustMethod" xml:space="preserve">
+    <value>不支持的抗差估计方法。</value>
+  </data>
+  <data name="Error_HuberThreshold" xml:space="preserve">
+    <value>Huber 抗差阈值必须大于 0。</value>
+  </data>
+  <data name="Error_TukeyThreshold" xml:space="preserve">
+    <value>Tukey 抗差阈值必须大于 0。</value>
+  </data>
+  <data name="Error_MaxRobustIterations" xml:space="preserve">
+    <value>抗差最大迭代次数必须大于等于 1。</value>
+  </data>
+  <data name="Error_RobustTolerance" xml:space="preserve">
+    <value>抗差收敛容差必须大于 0。</value>
+  </data>
+  <data name="Error_LanguageNameEmpty" xml:space="preserve">
+    <value>语言名称不能为空。</value>
+  </data>
+  <data name="DataCheck_LogHeader" xml:space="preserve">
+    <value>数据检查结果:</value>
+  </data>
+  <data name="DataCheck_PrefixInfo" xml:space="preserve">
+    <value>[信息] </value>
+  </data>
+  <data name="DataCheck_PrefixError" xml:space="preserve">
+    <value>[错误] </value>
+  </data>
+  <data name="DataCheck_Passed" xml:space="preserve">
+    <value>数据检查通过。</value>
+  </data>
+  <data name="DataCheck_Failed" xml:space="preserve">
+    <value>数据检查未通过。</value>
+  </data>
+  <data name="DataCheck_NoKnownPoints" xml:space="preserve">
+    <value>未导入已知点数据。</value>
+  </data>
+  <data name="DataCheck_NoObservations" xml:space="preserve">
+    <value>未导入观测数据。</value>
+  </data>
+  <data name="DataCheck_KnownPointEmptyName" xml:space="preserve">
+    <value>第 {0} 个已知点点名为空。</value>
+  </data>
+  <data name="DataCheck_ObservationEmptyFrom" xml:space="preserve">
+    <value>第 {0} 条观测起点为空。</value>
+  </data>
+  <data name="DataCheck_ObservationEmptyTo" xml:space="preserve">
+    <value>第 {0} 条观测终点为空。</value>
+  </data>
+  <data name="DataCheck_ObservationDistanceNotNumber" xml:space="preserve">
+    <value>第 {0} 条观测距离不是有效数字。</value>
+  </data>
+  <data name="DataCheck_DuplicateEdge" xml:space="preserve">
+    <value>第 {0} 条观测边可能重复：{1} - {2}</value>
+  </data>
+  <data name="DataCheck_TotalPoints" xml:space="preserve">
+    <value>总点数：{0}</value>
+  </data>
+  <data name="DataCheck_LoopClosure" xml:space="preserve">
+    <value>闭合环（观测 {0}）：闭合差 = {1:F6} m，路线总长 = {2:F4} km，归一化闭合差 = {3:F6} m/√km</value>
+  </data>
+  <data name="DataCheck_KnownPointClosure" xml:space="preserve">
+    <value>已知点 {0} -&gt; {1} 附合路线（观测 {2}）：推算高差 = {3:F6} m，已知高差 = {4:F6} m，不符值 = {5:F6} m，路线长 = {6:F4} km</value>
+  </data>
+  <data name="DataCheck_Redundancy" xml:space="preserve">
+    <value>多余观测数：r = {0} - {1} = {2}</value>
+  </data>
+  <data name="Error_InsufficientObservationsCheck" xml:space="preserve">
+    <value>观测数少于未知点数，无法平差。</value>
+  </data>
+  <data name="Warning_ZeroRedundancy" xml:space="preserve">
+    <value>多余观测数为 0，无法进行精度评定。</value>
+  </data>
+  <data name="Preview_Header_KnownPoints" xml:space="preserve">
+    <value>点名\t高程(m)</value>
+  </data>
+  <data name="Preview_Header_Observations" xml:space="preserve">
+    <value>起点\t终点\t高差(m)\t距离(km)\t测站数\t权</value>
+  </data>
+  <data name="Error_ParseKnownPointFormat" xml:space="preserve">
+    <value>{0} 第 {1} 行格式错误，应为：点名 高程</value>
+  </data>
+  <data name="Error_ParseDuplicateKnownPoint" xml:space="preserve">
+    <value>{0} 第 {1} 行点名重复：{2}</value>
+  </data>
+  <data name="Error_ParseInvalidElevation" xml:space="preserve">
+    <value>{0} 第 {1} 行高程不是有效数字</value>
+  </data>
+  <data name="Error_ParseNoKnownPoints" xml:space="preserve">
+    <value>{0} 中没有有效的已知点数据</value>
+  </data>
+  <data name="Error_ParseObservationFormat" xml:space="preserve">
+    <value>{0} 第 {1} 行格式错误，应为：起点 终点 高差 距离 [测站数] [权]</value>
+  </data>
+  <data name="Error_ParseSameEndpoints" xml:space="preserve">
+    <value>{0} 第 {1} 行起点和终点不能相同</value>
+  </data>
+  <data name="Error_ParseInvalidHeightDiff" xml:space="preserve">
+    <value>{0} 第 {1} 行高差不是有效数字</value>
+  </data>
+  <data name="Error_ParseInvalidDistance" xml:space="preserve">
+    <value>{0} 第 {1} 行距离必须是大于 0 的数字</value>
+  </data>
+  <data name="Error_ParseInvalidStationCount" xml:space="preserve">
+    <value>{0} 第 {1} 行测站数必须是大于 0 的整数</value>
+  </data>
+  <data name="Error_ParseInvalidCustomWeight" xml:space="preserve">
+    <value>{0} 第 {1} 行自定义权必须是大于 0 的数字</value>
+  </data>
+  <data name="Error_ParseNoObservations" xml:space="preserve">
+    <value>{0} 中没有有效的观测数据</value>
+  </data>
+  <data name="Error_PointNameEmpty" xml:space="preserve">
+    <value>点名不能为空。</value>
+  </data>
+  <data name="Error_PointNotFound" xml:space="preserve">
+    <value>点 {0} 不存在。</value>
+  </data>
+  <data name="Error_RelativeErrorUnavailable" xml:space="preserve">
+    <value>无法计算相对中误差，可能没有多余观测。</value>
+  </data>
+  <data name="Error_NegativeRelativeCofactor" xml:space="preserve">
+    <value>相对协因数出现负值，协方差矩阵可能数值不稳定。</value>
+  </data>
+  <data name="Error_MatrixDimensionsPositive" xml:space="preserve">
+    <value>矩阵行列数必须大于 0。</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchAdd" xml:space="preserve">
+    <value>矩阵维度不匹配，无法相加。</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchSub" xml:space="preserve">
+    <value>矩阵维度不匹配，无法相减。</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchMultiply" xml:space="preserve">
+    <value>矩阵维度不匹配，无法相乘。</value>
+  </data>
+  <data name="Error_MatrixNonFinite" xml:space="preserve">
+    <value>矩阵包含非有限数值。</value>
+  </data>
+  <data name="Error_MatrixSquareInverseOnly" xml:space="preserve">
+    <value>只有方阵才有逆矩阵。</value>
+  </data>
+  <data name="Error_MatrixNonFiniteInverse" xml:space="preserve">
+    <value>矩阵包含非有限数值，无法求逆。</value>
+  </data>
+  <data name="Error_MatrixSingular" xml:space="preserve">
+    <value>矩阵不可逆。</value>
+  </data>
+  <data name="Error_MatrixSingularOrNearSingular" xml:space="preserve">
+    <value>矩阵不可逆或接近奇异。</value>
+  </data>
+  <data name="Error_MatrixRowMismatchSolve" xml:space="preserve">
+    <value>矩阵行数不匹配，无法求解。</value>
+  </data>
+  <data name="Error_MatrixSquareCholeskyOnly" xml:space="preserve">
+    <value>只有方阵才能进行 Cholesky 分解。</value>
+  </data>
+  <data name="Error_MatrixNotPositiveDefinite" xml:space="preserve">
+    <value>法方程矩阵不是正定矩阵，水准网可能存在秩亏或观测不足。</value>
+  </data>
+  <data name="Error_MatrixAsymmetric" xml:space="preserve">
+    <value>法方程矩阵不对称。</value>
+  </data>
+  <data name="Error_MatrixSingularCholesky" xml:space="preserve">
+    <value>法方程矩阵奇异或接近奇异，水准网可能存在秩亏或观测条件不足。</value>
+  </data>
+</root>

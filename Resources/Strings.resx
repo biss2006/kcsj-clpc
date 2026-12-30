@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common_NotAvailable" xml:space="preserve">
+    <value>N/A</value>
+  </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="WarningPrefix" xml:space="preserve">
+    <value>[Warning] </value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Dialog_Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Action_DataInput" xml:space="preserve">
+    <value>Data Input</value>
+  </data>
+  <data name="Action_CheckData" xml:space="preserve">
+    <value>Check Data</value>
+  </data>
+  <data name="Action_RunAdjustment" xml:space="preserve">
+    <value>Run Adjustment</value>
+  </data>
+  <data name="Action_ShowResult" xml:space="preserve">
+    <value>View Results</value>
+  </data>
+  <data name="Action_ExportReport" xml:space="preserve">
+    <value>Export Report</value>
+  </data>
+  <data name="Action_ClearLog" xml:space="preserve">
+    <value>Clear Log</value>
+  </data>
+  <data name="Menu_DataManagement" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Menu_ImportFromFile" xml:space="preserve">
+    <value>Import from File</value>
+  </data>
+  <data name="Menu_ManualInput" xml:space="preserve">
+    <value>Manual Input</value>
+  </data>
+  <data name="Menu_ClearData" xml:space="preserve">
+    <value>Clear Current Data</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Language_Chinese" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="Language_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="MainWindow_Title" xml:space="preserve">
+    <value>Leveling Network Adjustment</value>
+  </data>
+  <data name="MainWindow_Subtitle" xml:space="preserve">
+    <value>Cross-platform leveling network indirect adjustment tool based on Avalonia</value>
+  </data>
+  <data name="MainWindow_RunLog" xml:space="preserve">
+    <value>Run Log</value>
+  </data>
+  <data name="MainWindow_StatusNoData" xml:space="preserve">
+    <value>No data loaded</value>
+  </data>
+  <data name="MainWindow_StatusData" xml:space="preserve">
+    <value>Source: {0}  Known Points: {1}  Observations: {2}</value>
+  </data>
+  <data name="Label_WeightModel" xml:space="preserve">
+    <value>Weighting Model</value>
+  </data>
+  <data name="Label_RobustEstimation" xml:space="preserve">
+    <value>Robust Estimation</value>
+  </data>
+  <data name="WeightModel_Option_Distance" xml:space="preserve">
+    <value>By Distance (1/S)</value>
+  </data>
+  <data name="WeightModel_Option_StationCount" xml:space="preserve">
+    <value>By Station Count (1/N)</value>
+  </data>
+  <data name="WeightModel_Option_UnitWeight" xml:space="preserve">
+    <value>Equal Weight (1)</value>
+  </data>
+  <data name="WeightModel_Option_CustomWeight" xml:space="preserve">
+    <value>Custom Weight</value>
+  </data>
+  <data name="Robust_Option_None" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Robust_Option_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Option_Tukey" xml:space="preserve">
+    <value>Tukey</value>
+  </data>
+  <data name="ResultWindow_Title" xml:space="preserve">
+    <value>Adjustment Results</value>
+  </data>
+  <data name="DataInput_Title" xml:space="preserve">
+    <value>Data Input</value>
+  </data>
+  <data name="DataInput_StatusPrompt" xml:space="preserve">
+    <value>Select files or switch to manual input.</value>
+  </data>
+  <data name="DataInput_TabImportFile" xml:space="preserve">
+    <value>Import from File</value>
+  </data>
+  <data name="DataInput_TabManualInput" xml:space="preserve">
+    <value>Manual Input</value>
+  </data>
+  <data name="DataInput_KnownFileLabel" xml:space="preserve">
+    <value>Known Points File</value>
+  </data>
+  <data name="DataInput_ObservationFileLabel" xml:space="preserve">
+    <value>Observation File</value>
+  </data>
+  <data name="DataInput_PathPlaceholder" xml:space="preserve">
+    <value>Select a TXT file</value>
+  </data>
+  <data name="DataInput_Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="DataInput_PreviewData" xml:space="preserve">
+    <value>Preview Data</value>
+  </data>
+  <data name="DataInput_ImportData" xml:space="preserve">
+    <value>Import Data</value>
+  </data>
+  <data name="DataInput_KnownPreviewLabel" xml:space="preserve">
+    <value>Known Points Preview</value>
+  </data>
+  <data name="DataInput_ObservationPreviewLabel" xml:space="preserve">
+    <value>Observations Preview</value>
+  </data>
+  <data name="DataInput_ManualHint" xml:space="preserve">
+    <value>One record per line, separated by spaces, tabs, or commas; blank lines and lines starting with # or // are ignored.</value>
+  </data>
+  <data name="DataInput_ManualKnownLabel" xml:space="preserve">
+    <value>Known Points (Name Elevation)</value>
+  </data>
+  <data name="DataInput_ManualKnownPlaceholder" xml:space="preserve">
+    <value>e.g.
+BM1 100.0000</value>
+  </data>
+  <data name="DataInput_ManualObservationLabel" xml:space="preserve">
+    <value>Observations (From To HeightDiff Distance(km) [Stations] [Weight])</value>
+  </data>
+  <data name="DataInput_ManualObservationPlaceholder" xml:space="preserve">
+    <value>e.g.
+BM1 P1 1.2345 2.5</value>
+  </data>
+  <data name="DataInput_CheckAndPreview" xml:space="preserve">
+    <value>Check and Preview</value>
+  </data>
+  <data name="DataInput_SaveData" xml:space="preserve">
+    <value>Save Data</value>
+  </data>
+  <data name="DataInput_TextFileType" xml:space="preserve">
+    <value>Text Files</value>
+  </data>
+  <data name="DataInput_PickKnownFileTitle" xml:space="preserve">
+    <value>Select Known Points Elevation File</value>
+  </data>
+  <data name="DataInput_PickObservationFileTitle" xml:space="preserve">
+    <value>Select Observation Data File</value>
+  </data>
+  <data name="DataInput_PreviewComplete" xml:space="preserve">
+    <value>Preview complete: {0} known points, {1} observations.</value>
+  </data>
+  <data name="DataInput_ManualCheckPassed" xml:space="preserve">
+    <value>Manual input check passed: {0} known points, {1} observations.</value>
+  </data>
+  <data name="DataInput_ManualPreviewTitle" xml:space="preserve">
+    <value>Manual Input Preview</value>
+  </data>
+  <data name="DataInput_InputErrorTitle" xml:space="preserve">
+    <value>Input Error</value>
+  </data>
+  <data name="DataInput_SelectKnownFileFirst" xml:space="preserve">
+    <value>Please select the known points elevation file first.</value>
+  </data>
+  <data name="DataInput_SelectObservationFileFirst" xml:space="preserve">
+    <value>Please select the observation data file first.</value>
+  </data>
+  <data name="Dialog_DataPreviewFailedTitle" xml:space="preserve">
+    <value>Data Preview Failed</value>
+  </data>
+  <data name="Dialog_ImportFailedTitle" xml:space="preserve">
+    <value>Import Failed</value>
+  </data>
+  <data name="DataSource_FileImport" xml:space="preserve">
+    <value>File Import</value>
+  </data>
+  <data name="DataSource_ManualInput" xml:space="preserve">
+    <value>Manual Input</value>
+  </data>
+  <data name="Log_AppStarted" xml:space="preserve">
+    <value>Application started successfully. UI framework: Avalonia.</value>
+  </data>
+  <data name="Log_FilePreviewSuccess" xml:space="preserve">
+    <value>File data preview succeeded.</value>
+  </data>
+  <data name="Log_DataPreviewFailed" xml:space="preserve">
+    <value>Data preview failed: {0}</value>
+  </data>
+  <data name="Log_FileImportSuccess" xml:space="preserve">
+    <value>File data imported successfully.</value>
+  </data>
+  <data name="Log_ImportFailed" xml:space="preserve">
+    <value>Import failed: {0}</value>
+  </data>
+  <data name="Log_ManualCheckFailed" xml:space="preserve">
+    <value>Manual input check failed: {0}</value>
+  </data>
+  <data name="Log_ManualDataSaved" xml:space="preserve">
+    <value>Manual input data saved.</value>
+  </data>
+  <data name="Log_ManualSaveError" xml:space="preserve">
+    <value>Error saving manual input data: {0}</value>
+  </data>
+  <data name="DataCheck_PassedDialog" xml:space="preserve">
+    <value>Data check passed. You can now run the adjustment.</value>
+  </data>
+  <data name="DataCheck_FailedDialog" xml:space="preserve">
+    <value>Data check failed. Please check the log.</value>
+  </data>
+  <data name="MainWindow_NoDataPrompt" xml:space="preserve">
+    <value>Please import or enter known points and observations first.</value>
+  </data>
+  <data name="Log_PointAdjusted" xml:space="preserve">
+    <value>{0} adjusted elevation = {1:F4} m, std. error = ±{2} m</value>
+  </data>
+  <data name="Log_ObservationAdjusted" xml:space="preserve">
+    <value>Segment {0} {1}-&gt;{2}: v = {3:F6}, adjusted height diff = {4:F6}, std. error = ±{5} m, standardized residual = {6}</value>
+  </data>
+  <data name="Dialog_AdjustmentCompleted" xml:space="preserve">
+    <value>Indirect adjustment completed.</value>
+  </data>
+  <data name="Log_AdjustmentFailed" xml:space="preserve">
+    <value>Adjustment failed: {0}</value>
+  </data>
+  <data name="Dialog_AdjustmentFailedTitle" xml:space="preserve">
+    <value>Adjustment Failed</value>
+  </data>
+  <data name="Dialog_NoResultMessage" xml:space="preserve">
+    <value>No adjustment result is available yet. Run the adjustment now?</value>
+  </data>
+  <data name="Dialog_ExportFolderTitle" xml:space="preserve">
+    <value>Select Output Folder for Result and Report Files</value>
+  </data>
+  <data name="Log_HeightFileExported" xml:space="preserve">
+    <value>Elevation results exported: {0}</value>
+  </data>
+  <data name="Log_SurveyFileExported" xml:space="preserve">
+    <value>Height difference results exported: {0}</value>
+  </data>
+  <data name="Log_ReportFileExported" xml:space="preserve">
+    <value>Adjustment report exported: {0}</value>
+  </data>
+  <data name="Dialog_ExportCompletedMessage" xml:space="preserve">
+    <value>Export complete. Open the output folder?</value>
+  </data>
+  <data name="Log_ExportFailed" xml:space="preserve">
+    <value>Failed to export report: {0}</value>
+  </data>
+  <data name="Dialog_ExportFailedTitle" xml:space="preserve">
+    <value>Export Report Failed</value>
+  </data>
+  <data name="Dialog_ClearDataTitle" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Dialog_ClearDataMessage" xml:space="preserve">
+    <value>Are you sure you want to clear the current data?</value>
+  </data>
+  <data name="Log_ClearDataCancelled" xml:space="preserve">
+    <value>User cancelled clearing data.</value>
+  </data>
+  <data name="Dialog_AboutMessage" xml:space="preserve">
+    <value>Leveling Network Indirect Adjustment Program
+Built with Avalonia; supports Windows, macOS, and Linux.
+Runtime: .NET 8</value>
+  </data>
+  <data name="Error_KnownPointsEmptyForSave" xml:space="preserve">
+    <value>Known point data is empty; data cannot be saved.</value>
+  </data>
+  <data name="Error_ObservationsEmptyForSave" xml:space="preserve">
+    <value>Observation data is empty; data cannot be saved.</value>
+  </data>
+  <data name="Log_DataUpdated" xml:space="preserve">
+    <value>Data updated. Source: {0}</value>
+  </data>
+  <data name="Log_KnownPointsCount" xml:space="preserve">
+    <value>Known points: {0}</value>
+  </data>
+  <data name="Log_ObservationsCount" xml:space="preserve">
+    <value>Observations: {0}</value>
+  </data>
+  <data name="Log_DataCleared" xml:space="preserve">
+    <value>Data cleared.</value>
+  </data>
+  <data name="Report_ResultHeader" xml:space="preserve">
+    <value>========== Adjustment Results ==========</value>
+  </data>
+  <data name="Report_ObservationCount" xml:space="preserve">
+    <value>Observations: {0}</value>
+  </data>
+  <data name="Report_UnknownCount" xml:space="preserve">
+    <value>Unknown points: {0}</value>
+  </data>
+  <data name="Report_Redundancy" xml:space="preserve">
+    <value>Redundancy: {0}</value>
+  </data>
+  <data name="Report_Sigma0" xml:space="preserve">
+    <value>Unit weight standard error: {0}</value>
+  </data>
+  <data name="Report_WeightModel" xml:space="preserve">
+    <value>Weighting model: {0}</value>
+  </data>
+  <data name="Report_RobustEstimation" xml:space="preserve">
+    <value>Robust estimation: {0} ({1} iterations)</value>
+  </data>
+  <data name="Report_ConditionNumber" xml:space="preserve">
+    <value>Normal equation condition number estimate: {0}</value>
+  </data>
+  <data name="Report_WeakestPoint" xml:space="preserve">
+    <value>Weakest point: {0} (std. error ±{1} m)</value>
+  </data>
+  <data name="Report_SectionUnknownElevations" xml:space="preserve">
+    <value>1. Adjusted Unknown Point Elevations</value>
+  </data>
+  <data name="Report_Header_UnknownElevations" xml:space="preserve">
+    <value>Point\tAdjusted Elevation(m)\tStd. Error(m)</value>
+  </data>
+  <data name="Report_SectionAdjustedDiffs" xml:space="preserve">
+    <value>2. Adjusted Height Differences</value>
+  </data>
+  <data name="Report_Header_AdjustedDiffs" xml:space="preserve">
+    <value>No.\tFrom\tTo\tObserved Height Diff(m)\tCorrection(m)\tAdjusted Height Diff(m)\tStd. Error(m)\tStandardized Residual</value>
+  </data>
+  <data name="Report_SectionClosureCheck" xml:space="preserve">
+    <value>3. Closure Check</value>
+  </data>
+  <data name="Report_SectionWarningsShort" xml:space="preserve">
+    <value>4. Warnings</value>
+  </data>
+  <data name="Report_Header_HeightText" xml:space="preserve">
+    <value>Point\tAdjusted Elevation(m)\tStd. Error(m)</value>
+  </data>
+  <data name="Report_Header_SurveyText" xml:space="preserve">
+    <value>No.\tFrom\tTo\tAdjusted Height Diff(m)\tStd. Error(m)</value>
+  </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>Leveling Network Adjustment Report</value>
+  </data>
+  <data name="Report_GeneratedAt" xml:space="preserve">
+    <value>Generated at: {0}</value>
+  </data>
+  <data name="Report_SectionBasicInfo" xml:space="preserve">
+    <value>1. Basic Information</value>
+  </data>
+  <data name="Report_DataSource" xml:space="preserve">
+    <value>Data source: {0}</value>
+  </data>
+  <data name="Report_KnownPointCount" xml:space="preserve">
+    <value>Known points: {0}</value>
+  </data>
+  <data name="Report_SectionKnownPoints" xml:space="preserve">
+    <value>2. Known Point Data</value>
+  </data>
+  <data name="Report_Header_KnownPoints" xml:space="preserve">
+    <value>Point\tElevation(m)</value>
+  </data>
+  <data name="Report_SectionObservations" xml:space="preserve">
+    <value>3. Raw Observation Data</value>
+  </data>
+  <data name="Report_Header_Observations" xml:space="preserve">
+    <value>No.\tFrom\tTo\tObserved Height Diff(m)\tDistance(km)\tStations\tWeight</value>
+  </data>
+  <data name="Report_SectionElevationResults" xml:space="preserve">
+    <value>4. Elevation Results</value>
+  </data>
+  <data name="Report_SectionHeightDiffResults" xml:space="preserve">
+    <value>5. Height Difference Results</value>
+  </data>
+  <data name="Report_SectionCorrections" xml:space="preserve">
+    <value>6. Observation Corrections</value>
+  </data>
+  <data name="Report_Header_Corrections" xml:space="preserve">
+    <value>No.\tFrom\tTo\tObserved Height Diff(m)\tCorrection(m)\tAdjusted Height Diff(m)\tDistance(km)\tBase Weight\tEffective Weight\tRobust Factor\tResidual Cofactor Qvv\tRedundancy Contribution r_i\tStandardized Residual</value>
+  </data>
+  <data name="Report_SectionClosureFull" xml:space="preserve">
+    <value>7. Closure Check</value>
+  </data>
+  <data name="Report_SectionCovariance" xml:space="preserve">
+    <value>8. Unknown Point Elevation Covariance Matrix (m²)</value>
+  </data>
+  <data name="Report_SectionWarningsFull" xml:space="preserve">
+    <value>9. Warnings</value>
+  </data>
+  <data name="Report_NoClosures" xml:space="preserve">
+    <value>No loops or known-point connecting routes detected.</value>
+  </data>
+  <data name="Report_Header_LoopClosures" xml:space="preserve">
+    <value>Loop\tMisclosure(m)\tTotal Length(km)\tNormalized Misclosure(m/√km)</value>
+  </data>
+  <data name="Report_Header_KnownPointClosures" xml:space="preserve">
+    <value>Known-Point Route\tComputed Height Diff(m)\tKnown Height Diff(m)\tMisclosure(m)\tLength(km)</value>
+  </data>
+  <data name="Report_NoCovariance" xml:space="preserve">
+    <value>Covariance matrix unavailable (possibly no redundant observations).</value>
+  </data>
+  <data name="Report_Header_Covariance" xml:space="preserve">
+    <value>Point\t</value>
+  </data>
+  <data name="Unit_m_per_sqrt_km" xml:space="preserve">
+    <value>m/√km</value>
+  </data>
+  <data name="Unit_m_per_sqrt_station" xml:space="preserve">
+    <value>m/√station</value>
+  </data>
+  <data name="Unit_m" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="WeightModel_Report_Distance" xml:space="preserve">
+    <value>By distance (p = 1/S)</value>
+  </data>
+  <data name="WeightModel_Report_StationCount" xml:space="preserve">
+    <value>By station count (p = 1/N)</value>
+  </data>
+  <data name="WeightModel_Report_UnitWeight" xml:space="preserve">
+    <value>Equal weight (p = 1)</value>
+  </data>
+  <data name="WeightModel_Report_CustomWeight" xml:space="preserve">
+    <value>Custom weight</value>
+  </data>
+  <data name="Robust_Report_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Report_Tukey" xml:space="preserve">
+    <value>Tukey biweight</value>
+  </data>
+  <data name="Robust_Report_None" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Error_KnownPointsRequired" xml:space="preserve">
+    <value>Known points cannot be empty.</value>
+  </data>
+  <data name="Error_ObservationsRequired" xml:space="preserve">
+    <value>Observations cannot be empty.</value>
+  </data>
+  <data name="Error_UnconnectedPoints" xml:space="preserve">
+    <value>Point(s) {0} are not connected to any known point.</value>
+  </data>
+  <data name="Error_NoUnknownPoints" xml:space="preserve">
+    <value>No unknown points; indirect adjustment is not required.</value>
+  </data>
+  <data name="Error_InsufficientObservations" xml:space="preserve">
+    <value>The number of observations is less than the number of unknowns; least-squares adjustment cannot be performed.</value>
+  </data>
+  <data name="Error_InvalidWeight" xml:space="preserve">
+    <value>Observation {0} does not have a valid positive weight.</value>
+  </data>
+  <data name="Log_RobustCompleted" xml:space="preserve">
+    <value>Robust estimation ({0}) completed in {1} iterations.</value>
+  </data>
+  <data name="Log_RobustNoRedundancy" xml:space="preserve">
+    <value>Redundancy is 0; robust estimation cannot be performed.</value>
+  </data>
+  <data name="Warning_ConditionNumber" xml:space="preserve">
+    <value>Estimated normal equation condition number {0:E3} exceeds threshold {1:E3}; results may contain numerical errors.</value>
+  </data>
+  <data name="Closure_LabelLoop" xml:space="preserve">
+    <value>Loop (observations {0})</value>
+  </data>
+  <data name="Closure_LabelKnownRoute" xml:space="preserve">
+    <value>Known-point route {0} -&gt; {1} (observations {2})</value>
+  </data>
+  <data name="Error_NegativePointCofactor" xml:space="preserve">
+    <value>Significantly negative cofactor for unknown point {0}; normal equations may be numerically unstable.</value>
+  </data>
+  <data name="Warning_OutlierResidual" xml:space="preserve">
+    <value>Observation {0} ({1} -&gt; {2}) has standardized residual {3:F3}, exceeding threshold {4:F1}; a gross error may be present.</value>
+  </data>
+  <data name="Warning_RobustDownweighted" xml:space="preserve">
+    <value>Observation {0} ({1} -&gt; {2}) was downweighted in robust estimation (robust factor = {3:F3}); a gross error may be present.</value>
+  </data>
+  <data name="Log_AdjustmentCompleted" xml:space="preserve">
+    <value>Indirect adjustment completed.</value>
+  </data>
+  <data name="Log_ConditionNumber" xml:space="preserve">
+    <value>Normal equation condition number estimate: {0:E3}</value>
+  </data>
+  <data name="Log_WeakestPoint" xml:space="preserve">
+    <value>Weakest point: {0}, elevation std. error = ±{1:F4} m</value>
+  </data>
+  <data name="Log_Sigma0Unavailable" xml:space="preserve">
+    <value>Unit weight standard error: unavailable (redundancy is 0).</value>
+  </data>
+  <data name="Log_Sigma0" xml:space="preserve">
+    <value>Unit weight standard error: {0:F6} {1}</value>
+  </data>
+  <data name="Error_NegativeAdjustedDiffCofactor" xml:space="preserve">
+    <value>Significantly negative cofactor for adjusted height difference; normal equations may be numerically unstable.</value>
+  </data>
+  <data name="Error_NegativeResidualCofactor" xml:space="preserve">
+    <value>Significantly negative residual cofactor; normal equations may be numerically unstable.</value>
+  </data>
+  <data name="Warning_Closure" xml:space="preserve">
+    <value>{0} has misclosure {1:F6} m and standardized misclosure {2:F3}, exceeding threshold {3:F1}; a gross error or inconsistent known-point elevation may exist.</value>
+  </data>
+  <data name="Robust_Format_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Robust_Format_Huber" xml:space="preserve">
+    <value>Huber</value>
+  </data>
+  <data name="Robust_Format_Tukey" xml:space="preserve">
+    <value>Tukey</value>
+  </data>
+  <data name="Error_KnownPointNull" xml:space="preserve">
+    <value>Known point data contains a null entry.</value>
+  </data>
+  <data name="Error_KnownPointEmptyName" xml:space="preserve">
+    <value>Known point data contains an empty point name.</value>
+  </data>
+  <data name="Error_KnownPointInvalidElevation" xml:space="preserve">
+    <value>Elevation of known point {0} is not a valid number.</value>
+  </data>
+  <data name="Error_DuplicateKnownPoint" xml:space="preserve">
+    <value>Duplicate known point name: {0}</value>
+  </data>
+  <data name="Error_ObservationNull" xml:space="preserve">
+    <value>Observation {0} is null.</value>
+  </data>
+  <data name="Error_ObservationEmptyName" xml:space="preserve">
+    <value>Observation {0} contains an empty point name.</value>
+  </data>
+  <data name="Error_ObservationSameEndpoints" xml:space="preserve">
+    <value>Observation {0} has identical start and end points: {1}</value>
+  </data>
+  <data name="Error_ObservationInvalidHeightDiff" xml:space="preserve">
+    <value>Height difference of observation {0} is not a valid number.</value>
+  </data>
+  <data name="Error_ObservationInvalidDistance" xml:space="preserve">
+    <value>Distance of observation {0} must be a positive valid number.</value>
+  </data>
+  <data name="Error_ObservationInvalidStationCount" xml:space="preserve">
+    <value>Station count of observation {0} must be greater than 0.</value>
+  </data>
+  <data name="Error_ObservationInvalidCustomWeight" xml:space="preserve">
+    <value>Custom weight of observation {0} must be a positive valid number.</value>
+  </data>
+  <data name="Error_ObservationMissingStationCount" xml:space="preserve">
+    <value>Observation {0} is missing a station count; cannot weight by station count.</value>
+  </data>
+  <data name="Error_ObservationMissingCustomWeight" xml:space="preserve">
+    <value>Observation {0} is missing a custom weight; cannot apply custom weighting.</value>
+  </data>
+  <data name="Error_OutlierThresholdNegative" xml:space="preserve">
+    <value>Outlier warning threshold cannot be negative.</value>
+  </data>
+  <data name="Error_ConditionThresholdNegative" xml:space="preserve">
+    <value>Condition number warning threshold cannot be negative.</value>
+  </data>
+  <data name="Error_UnsupportedWeightModel" xml:space="preserve">
+    <value>Unsupported weighting model.</value>
+  </data>
+  <data name="Error_UnsupportedRobustMethod" xml:space="preserve">
+    <value>Unsupported robust estimation method.</value>
+  </data>
+  <data name="Error_HuberThreshold" xml:space="preserve">
+    <value>Huber threshold must be greater than 0.</value>
+  </data>
+  <data name="Error_TukeyThreshold" xml:space="preserve">
+    <value>Tukey threshold must be greater than 0.</value>
+  </data>
+  <data name="Error_MaxRobustIterations" xml:space="preserve">
+    <value>Maximum robust iterations must be at least 1.</value>
+  </data>
+  <data name="Error_RobustTolerance" xml:space="preserve">
+    <value>Robust convergence tolerance must be greater than 0.</value>
+  </data>
+  <data name="Error_LanguageNameEmpty" xml:space="preserve">
+    <value>Language name cannot be empty.</value>
+  </data>
+  <data name="DataCheck_LogHeader" xml:space="preserve">
+    <value>Data check results:</value>
+  </data>
+  <data name="DataCheck_PrefixInfo" xml:space="preserve">
+    <value>[Info] </value>
+  </data>
+  <data name="DataCheck_PrefixError" xml:space="preserve">
+    <value>[Error] </value>
+  </data>
+  <data name="DataCheck_Passed" xml:space="preserve">
+    <value>Data check passed.</value>
+  </data>
+  <data name="DataCheck_Failed" xml:space="preserve">
+    <value>Data check failed.</value>
+  </data>
+  <data name="DataCheck_NoKnownPoints" xml:space="preserve">
+    <value>No known point data imported.</value>
+  </data>
+  <data name="DataCheck_NoObservations" xml:space="preserve">
+    <value>No observation data imported.</value>
+  </data>
+  <data name="DataCheck_KnownPointEmptyName" xml:space="preserve">
+    <value>Known point {0} has an empty name.</value>
+  </data>
+  <data name="DataCheck_ObservationEmptyFrom" xml:space="preserve">
+    <value>Observation {0} has an empty start point.</value>
+  </data>
+  <data name="DataCheck_ObservationEmptyTo" xml:space="preserve">
+    <value>Observation {0} has an empty end point.</value>
+  </data>
+  <data name="DataCheck_ObservationDistanceNotNumber" xml:space="preserve">
+    <value>Distance of observation {0} is not a valid number.</value>
+  </data>
+  <data name="DataCheck_DuplicateEdge" xml:space="preserve">
+    <value>Observation {0} edge may be duplicated: {1} - {2}</value>
+  </data>
+  <data name="DataCheck_TotalPoints" xml:space="preserve">
+    <value>Total points: {0}</value>
+  </data>
+  <data name="DataCheck_LoopClosure" xml:space="preserve">
+    <value>Loop (observations {0}): misclosure = {1:F6} m, total length = {2:F4} km, normalized misclosure = {3:F6} m/√km</value>
+  </data>
+  <data name="DataCheck_KnownPointClosure" xml:space="preserve">
+    <value>Known-point route {0} -&gt; {1} (observations {2}): computed height diff = {3:F6} m, known height diff = {4:F6} m, misclosure = {5:F6} m, route length = {6:F4} km</value>
+  </data>
+  <data name="DataCheck_Redundancy" xml:space="preserve">
+    <value>Redundancy: r = {0} - {1} = {2}</value>
+  </data>
+  <data name="Error_InsufficientObservationsCheck" xml:space="preserve">
+    <value>The number of observations is less than the number of unknowns; adjustment cannot be performed.</value>
+  </data>
+  <data name="Warning_ZeroRedundancy" xml:space="preserve">
+    <value>Redundancy is 0; precision assessment is unavailable.</value>
+  </data>
+  <data name="Preview_Header_KnownPoints" xml:space="preserve">
+    <value>Point\tElevation(m)</value>
+  </data>
+  <data name="Preview_Header_Observations" xml:space="preserve">
+    <value>From\tTo\tHeight Diff(m)\tDistance(km)\tStations\tWeight</value>
+  </data>
+  <data name="Error_ParseKnownPointFormat" xml:space="preserve">
+    <value>{0} line {1}: invalid format; expected: point elevation</value>
+  </data>
+  <data name="Error_ParseDuplicateKnownPoint" xml:space="preserve">
+    <value>{0} line {1}: duplicate point name: {2}</value>
+  </data>
+  <data name="Error_ParseInvalidElevation" xml:space="preserve">
+    <value>{0} line {1}: elevation is not a valid number</value>
+  </data>
+  <data name="Error_ParseNoKnownPoints" xml:space="preserve">
+    <value>{0} contains no valid known point data</value>
+  </data>
+  <data name="Error_ParseObservationFormat" xml:space="preserve">
+    <value>{0} line {1}: invalid format; expected: from to heightDiff distance [stations] [weight]</value>
+  </data>
+  <data name="Error_ParseSameEndpoints" xml:space="preserve">
+    <value>{0} line {1}: start and end points cannot be the same</value>
+  </data>
+  <data name="Error_ParseInvalidHeightDiff" xml:space="preserve">
+    <value>{0} line {1}: height difference is not a valid number</value>
+  </data>
+  <data name="Error_ParseInvalidDistance" xml:space="preserve">
+    <value>{0} line {1}: distance must be greater than 0</value>
+  </data>
+  <data name="Error_ParseInvalidStationCount" xml:space="preserve">
+    <value>{0} line {1}: station count must be an integer greater than 0</value>
+  </data>
+  <data name="Error_ParseInvalidCustomWeight" xml:space="preserve">
+    <value>{0} line {1}: custom weight must be greater than 0</value>
+  </data>
+  <data name="Error_ParseNoObservations" xml:space="preserve">
+    <value>{0} contains no valid observation data</value>
+  </data>
+  <data name="Error_PointNameEmpty" xml:space="preserve">
+    <value>Point name cannot be empty.</value>
+  </data>
+  <data name="Error_PointNotFound" xml:space="preserve">
+    <value>Point {0} does not exist.</value>
+  </data>
+  <data name="Error_RelativeErrorUnavailable" xml:space="preserve">
+    <value>Unable to compute relative standard error (possibly no redundant observations).</value>
+  </data>
+  <data name="Error_NegativeRelativeCofactor" xml:space="preserve">
+    <value>Relative cofactor is negative; covariance matrix may be numerically unstable.</value>
+  </data>
+  <data name="Error_MatrixDimensionsPositive" xml:space="preserve">
+    <value>Matrix row and column counts must be greater than 0.</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchAdd" xml:space="preserve">
+    <value>Matrix dimensions do not match; cannot add.</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchSub" xml:space="preserve">
+    <value>Matrix dimensions do not match; cannot subtract.</value>
+  </data>
+  <data name="Error_MatrixDimensionMismatchMultiply" xml:space="preserve">
+    <value>Matrix dimensions do not match; cannot multiply.</value>
+  </data>
+  <data name="Error_MatrixNonFinite" xml:space="preserve">
+    <value>Matrix contains non-finite values.</value>
+  </data>
+  <data name="Error_MatrixSquareInverseOnly" xml:space="preserve">
+    <value>Only square matrices are invertible.</value>
+  </data>
+  <data name="Error_MatrixNonFiniteInverse" xml:space="preserve">
+    <value>Matrix contains non-finite values and cannot be inverted.</value>
+  </data>
+  <data name="Error_MatrixSingular" xml:space="preserve">
+    <value>Matrix is singular.</value>
+  </data>
+  <data name="Error_MatrixSingularOrNearSingular" xml:space="preserve">
+    <value>Matrix is singular or nearly singular.</value>
+  </data>
+  <data name="Error_MatrixRowMismatchSolve" xml:space="preserve">
+    <value>Matrix row counts do not match; cannot solve.</value>
+  </data>
+  <data name="Error_MatrixSquareCholeskyOnly" xml:space="preserve">
+    <value>Only square matrices can be Cholesky factorized.</value>
+  </data>
+  <data name="Error_MatrixNotPositiveDefinite" xml:space="preserve">
+    <value>Normal equation matrix is not positive definite; the leveling network may be rank-deficient or have insufficient observations.</value>
+  </data>
+  <data name="Error_MatrixAsymmetric" xml:space="preserve">
+    <value>Normal equation matrix is not symmetric.</value>
+  </data>
+  <data name="Error_MatrixSingularCholesky" xml:space="preserve">
+    <value>Normal equation matrix is singular or nearly singular; the leveling network may be rank-deficient or poorly observed.</value>
+  </data>
+</root>
