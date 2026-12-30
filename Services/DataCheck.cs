@@ -153,16 +153,18 @@ namespace kcsj.Services
                     result.Errors.Add($"第 {i + 1} 条观测距离必须大于 0。");
                 }
 
-                string edge1 = from + "-" + to;
-                string edge2 = to + "-" + from;
+                if (obs.StationCount is <= 0)
+                {
+                    result.Errors.Add($"第 {i + 1} 条观测测站数必须大于 0。");
+                }
 
-                if (edges.Contains(edge1) || edges.Contains(edge2))
+                string edge = string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0
+                    ? from + "\u001f" + to
+                    : to + "\u001f" + from;
+
+                if (!edges.Add(edge))
                 {
                     result.Warnings.Add($"第 {i + 1} 条观测边可能重复：{from} - {to}");
-                }
-                else
-                {
-                    edges.Add(edge1);
                 }
             }
         }

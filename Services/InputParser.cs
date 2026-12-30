@@ -33,12 +33,13 @@ public static class InputParser
 
     public static string BuildObservationsPreview(IEnumerable<Observation> observations)
     {
-        StringBuilder text = new("起点\t终点\t高差(m)\t距离(km)\n");
+        StringBuilder text = new("起点\t终点\t高差(m)\t距离(km)\t测站数\n");
         foreach (Observation observation in observations)
         {
+            string stations = observation.StationCount?.ToString(CultureInfo.InvariantCulture) ?? "-";
             text.AppendLine(
                 $"{observation.FromPoint}\t{observation.ToPoint}\t" +
-                $"{observation.HeightDiff:F6}\t{observation.Distance:F4}");
+                $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t{stations}");
         }
 
         return text.ToString();
@@ -102,9 +103,10 @@ public static class InputParser
             }
 
             string[] parts = SplitLine(line);
-            if (parts.Length != 4)
+            if (parts.Length != 4 && parts.Length != 5)
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行格式错误，应为：起点 终点 高差 距离");
+                throw new FormatException(
+                    $"{sourceName} 第 {lineNumber} 行格式错误，应为：起点 终点 高差 距离 [测站数]");
             }
 
             string from = parts[0].Trim();
@@ -124,7 +126,24 @@ public static class InputParser
                 throw new FormatException($"{sourceName} 第 {lineNumber} 行距离必须是大于 0 的数字");
             }
 
-            result.Add(new Observation(from, to, heightDiff, distance));
+            int? stationCount = null;
+            if (parts.Length == 5)
+            {
+                if (!int.TryParse(
+                        parts[4],
+                        NumberStyles.Integer,
+                        CultureInfo.InvariantCulture,
+                        out int stations) ||
+                    stations <= 0)
+                {
+                    throw new FormatException(
+                        $"{sourceName} 第 {lineNumber} 行测站数必须是大于 0 的整数");
+                }
+
+                stationCount = stations;
+            }
+
+            result.Add(new Observation(from, to, heightDiff, distance, stationCount));
         }
 
         if (result.Count == 0)

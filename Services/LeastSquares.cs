@@ -9,13 +9,13 @@ namespace kcsj.Services
     {
         /// <summary>
         /// 水准网间接平差
-        /// 
+        ///
         /// 观测关系：
         /// h_AB = H_B - H_A
-        /// 
+        ///
         /// 误差方程：
         /// v = Bx - L
-        /// 
+        ///
         /// 法方程：
         /// N x = W
         /// N = B^T P B
@@ -24,8 +24,12 @@ namespace kcsj.Services
         /// </summary>
         public static LeastSquaresResult Adjust(
             List<KnownPoint> knownPoints,
-            List<Observation> observations)
+            List<Observation> observations,
+            AdjustmentOptions? options = null)
         {
+            options ??= new AdjustmentOptions();
+            ValidateOptions(options);
+
             if (knownPoints == null || knownPoints.Count == 0)
             {
                 throw new ArgumentException("已知点不能为空。");
@@ -36,213 +40,278 @@ namespace kcsj.Services
                 throw new ArgumentException("观测数据不能为空。");
             }
 
-            Dictionary<string, double> knownElevations =
-                knownPoints.ToDictionary(
-                    p => p.Name.Trim(),
-                    p => p.Elevation,
-                    StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, double> knownElevations = ValidateKnownPoints(knownPoints);
+            ValidateObservations(observations, options);
 
-            HashSet<string> allPointNames = new(StringComparer.OrdinalIgnoreCase);
+            NetworkTopology topology = NetworkTopology.Build(knownPoints, observations);
 
-            foreach (Observation obs in observations)
+            if (topology.UnconnectedPoints.Count > 0)
             {
-                if (string.IsNullOrWhiteSpace(obs.FromPoint) ||
-                    string.IsNullOrWhiteSpace(obs.ToPoint))
-                {
-                    throw new ArgumentException("观测数据中存在空点名。");
-                }
-
-                allPointNames.Add(obs.FromPoint.Trim());
-                allPointNames.Add(obs.ToPoint.Trim());
+                string names = string.Join(
+                    "、",
+                    topology.UnconnectedPoints.OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+                throw new InvalidOperationException($"点 {names} 没有与任何已知点连通。");
             }
 
-            List<string> unknownNames = allPointNames
-                .Where(name => !knownElevations.ContainsKey(name))
-                .OrderBy(name => name)
-                .ToList();
+            List<string> unknownNames = topology.UnknownNames;
+            int observationCount = observations.Count;
+            int unknownCount = unknownNames.Count;
 
-            if (unknownNames.Count == 0)
+            if (unknownCount == 0)
             {
                 throw new InvalidOperationException("没有未知点，不需要进行间接平差。");
             }
-
-            int observationCount = observations.Count;
-            int unknownCount = unknownNames.Count;
 
             if (observationCount < unknownCount)
             {
                 throw new InvalidOperationException("观测数小于未知数，无法进行最小二乘平差。");
             }
 
-            Dictionary<string, int> unknownIndex = new(StringComparer.OrdinalIgnoreCase);
-
-            for (int i = 0; i < unknownNames.Count; i++)
-            {
-                unknownIndex[unknownNames[i]] = i;
-            }
-
-            MatrixOperations B = new MatrixOperations(observationCount, unknownCount);
-            MatrixOperations L = new MatrixOperations(observationCount, 1);
-            MatrixOperations P = new MatrixOperations(observationCount, observationCount);
-
+            Dictionary<string, int> unknownIndex = topology.UnknownIndex;
+            int[] fromIndices = new int[observationCount];
+            int[] toIndices = new int[observationCount];
             double[] weights = new double[observationCount];
+            double[] reducedObservations = new double[observationCount];
+
+            MatrixOperations N = new MatrixOperations(unknownCount, unknownCount);
+            MatrixOperations W = new MatrixOperations(unknownCount, 1);
 
             for (int i = 0; i < observationCount; i++)
             {
-                Observation obs = observations[i];
+                Observation observation = observations[i];
+                string from = observation.FromPoint.Trim();
+                string to = observation.ToPoint.Trim();
 
-                string from = obs.FromPoint.Trim();
-                string to = obs.ToPoint.Trim();
+                int fromIndex = unknownIndex.TryGetValue(from, out int fromUnknownIndex)
+                    ? fromUnknownIndex
+                    : -1;
+                int toIndex = unknownIndex.TryGetValue(to, out int toUnknownIndex)
+                    ? toUnknownIndex
+                    : -1;
+                fromIndices[i] = fromIndex;
+                toIndices[i] = toIndex;
 
-                // h_AB = H_B - H_A
-                // FromPoint 是未知点，系数为 -1
-                if (unknownIndex.ContainsKey(from))
-                {
-                    B[i, unknownIndex[from]] = -1.0;
-                }
-
-                // ToPoint 是未知点，系数为 +1
-                if (unknownIndex.ContainsKey(to))
-                {
-                    B[i, unknownIndex[to]] = 1.0;
-                }
-
-                // 已知点贡献：H_B(已知) - H_A(已知)
                 double knownContribution = 0.0;
-
-                if (knownElevations.ContainsKey(to))
+                if (knownElevations.TryGetValue(to, out double toElevation))
                 {
-                    knownContribution += knownElevations[to];
+                    knownContribution += toElevation;
                 }
 
-                if (knownElevations.ContainsKey(from))
+                if (knownElevations.TryGetValue(from, out double fromElevation))
                 {
-                    knownContribution -= knownElevations[from];
+                    knownContribution -= fromElevation;
                 }
 
-                // L = h观测 - 已知点贡献
-                L[i, 0] = obs.HeightDiff - knownContribution;
+                double l = observation.HeightDiff - knownContribution;
+                reducedObservations[i] = l;
 
-                // 水准测量常用定权：p = 1 / S
-                // 距离越长，权越小
-                double weight;
-
-                if (obs.Distance <= 0)
+                double weight = ComputeWeight(observation, options.WeightModel);
+                if (!double.IsFinite(weight) || weight <= 0)
                 {
-                    weight = 1.0;
-                }
-                else
-                {
-                    weight = 1.0 / obs.Distance;
+                    throw new InvalidOperationException(
+                        $"第 {i + 1} 条观测的权不是有效正数。");
                 }
 
-                P[i, i] = weight;
                 weights[i] = weight;
+
+                // 每条观测最多包含两个未知点，直接组装法方程，避免构造稠密权阵
+                if (fromIndex >= 0)
+                {
+                    N[fromIndex, fromIndex] += weight;
+                    W[fromIndex, 0] -= weight * l;
+                }
+
+                if (toIndex >= 0)
+                {
+                    N[toIndex, toIndex] += weight;
+                    W[toIndex, 0] += weight * l;
+                }
+
+                if (fromIndex >= 0 && toIndex >= 0)
+                {
+                    N[fromIndex, toIndex] -= weight;
+                    N[toIndex, fromIndex] -= weight;
+                }
             }
 
-            MatrixOperations Bt = B.Transpose();
-
-            MatrixOperations N = Bt.Multiply(P).Multiply(B);
-            MatrixOperations W = Bt.Multiply(P).Multiply(L);
-
-            MatrixOperations Qxx = N.Inverse();
+            MatrixOperations Qxx = N.InverseSymmetricPositiveDefinite();
             MatrixOperations X = Qxx.Multiply(W);
+            double conditionNumber = N.InfinityNorm() * Qxx.InfinityNorm();
 
-            // v = Bx - L
-            MatrixOperations V = B.Multiply(X).Sub(L);
+            double[] residuals = new double[observationCount];
+            double[] adjustedHeightDifferences = new double[observationCount];
+            double[] adjustedDifferenceCofactors = new double[observationCount];
+            double[] residualCofactors = new double[observationCount];
+            double[] redundancyContributions = new double[observationCount];
 
-            // V^T P V
-            MatrixOperations VtPV = V.Transpose().Multiply(P).Multiply(V);
+            double vtPv = 0.0;
+
+            for (int i = 0; i < observationCount; i++)
+            {
+                int fromIndex = fromIndices[i];
+                int toIndex = toIndices[i];
+
+                double predicted = 0.0;
+                if (fromIndex >= 0)
+                {
+                    predicted -= X[fromIndex, 0];
+                }
+
+                if (toIndex >= 0)
+                {
+                    predicted += X[toIndex, 0];
+                }
+
+                double residual = predicted - reducedObservations[i];
+                residuals[i] = residual;
+                adjustedHeightDifferences[i] = observations[i].HeightDiff + residual;
+
+                double differenceCofactor = 0.0;
+                double differenceScale = 0.0;
+
+                if (fromIndex >= 0)
+                {
+                    differenceCofactor += Qxx[fromIndex, fromIndex];
+                    differenceScale += Math.Abs(Qxx[fromIndex, fromIndex]);
+                }
+
+                if (toIndex >= 0)
+                {
+                    differenceCofactor += Qxx[toIndex, toIndex];
+                    differenceScale += Math.Abs(Qxx[toIndex, toIndex]);
+                }
+
+                if (fromIndex >= 0 && toIndex >= 0)
+                {
+                    double crossTerm = Qxx[fromIndex, toIndex];
+                    differenceCofactor -= 2.0 * crossTerm;
+                    differenceScale += 2.0 * Math.Abs(crossTerm);
+                }
+
+                differenceCofactor = ClampNonNegative(
+                    differenceCofactor,
+                    differenceScale,
+                    "观测高差协因数出现明显负值，法方程可能存在数值不稳定。");
+                adjustedDifferenceCofactors[i] = differenceCofactor;
+
+                double residualCofactor = 1.0 / weights[i] - differenceCofactor;
+                residualCofactor = ClampNonNegative(
+                    residualCofactor,
+                    1.0 / weights[i],
+                    "观测残差协因数出现明显负值，法方程可能存在数值不稳定。");
+                residualCofactors[i] = residualCofactor;
+                redundancyContributions[i] = residualCofactor * weights[i];
+
+                vtPv += weights[i] * residual * residual;
+            }
 
             int redundancy = observationCount - unknownCount;
-
-            double sigma0;
-
-            if (redundancy > 0)
-            {
-                sigma0 = Math.Sqrt(VtPV[0, 0] / redundancy);
-            }
-            else
-            {
-                sigma0 = double.NaN;
-            }
+            double sigma0 = redundancy > 0
+                ? Math.Sqrt(Math.Max(0.0, vtPv) / redundancy)
+                : double.NaN;
 
             LeastSquaresResult result = new LeastSquaresResult
             {
                 ObservationCount = observationCount,
                 UnknownCount = unknownCount,
                 Redundancy = redundancy,
-                Sigma0 = sigma0
+                Sigma0 = sigma0,
+                ConditionNumber = conditionNumber
             };
 
-            foreach (KnownPoint point in knownPoints)
+            result.LoopClosures.AddRange(topology.LoopClosures);
+            result.KnownPointClosures.AddRange(topology.KnownPointClosures);
+
+            if (options.ConditionNumberWarningThreshold > 0 &&
+                double.IsFinite(conditionNumber) &&
+                conditionNumber > options.ConditionNumberWarningThreshold)
             {
-                result.AdjustedElevations[point.Name.Trim()] = point.Elevation;
+                string message =
+                    $"法方程条件数估计为 {conditionNumber:E3}，超过阈值 " +
+                    $"{options.ConditionNumberWarningThreshold:E3}，结果可能存在数值误差。";
+                result.Warnings.Add(message);
+                LogService.AddLog("[警告] " + message);
+            }
+
+            foreach ((string pointName, double elevation) in knownElevations)
+            {
+                result.AdjustedElevations[pointName] = elevation;
             }
 
             for (int i = 0; i < unknownCount; i++)
             {
                 string pointName = unknownNames[i];
                 double elevation = X[i, 0];
+                double pointCofactor = ClampNonNegative(
+                    Qxx[i, i],
+                    Math.Abs(Qxx[i, i]),
+                    $"未知点 {pointName} 的协因数出现明显负值，法方程可能存在数值不稳定。");
 
                 result.UnknownElevations[pointName] = elevation;
                 result.AdjustedElevations[pointName] = elevation;
-
-                if (double.IsNaN(sigma0))
-                {
-                    result.UnknownElevationErrors[pointName] = double.NaN;
-                }
-                else
-                {
-                    result.UnknownElevationErrors[pointName] =
-                        sigma0 * Math.Sqrt(Math.Abs(Qxx[i, i]));
-                }
+                result.UnknownElevationErrors[pointName] = double.IsNaN(sigma0)
+                    ? double.NaN
+                    : sigma0 * Math.Sqrt(pointCofactor);
             }
 
             for (int i = 0; i < observationCount; i++)
             {
-                Observation obs = observations[i];
-
-                double residual = V[i, 0];
-                double adjustedHeightDiff = obs.HeightDiff + residual;
+                Observation observation = observations[i];
+                double residual = residuals[i];
+                double adjustedHeightDiff = adjustedHeightDifferences[i];
                 double adjustedHeightDiffError = double.NaN;
+                double standardizedResidual = double.NaN;
 
                 if (!double.IsNaN(sigma0))
                 {
-                    double q = 0.0;
+                    adjustedHeightDiffError =
+                        sigma0 * Math.Sqrt(adjustedDifferenceCofactors[i]);
 
-                    for (int row = 0; row < unknownCount; row++)
+                    double residualScale = sigma0 * Math.Sqrt(residualCofactors[i]);
+                    if (residualScale > 0 && double.IsFinite(residualScale))
                     {
-                        for (int column = 0; column < unknownCount; column++)
-                        {
-                            q += B[i, row] * Qxx[row, column] * B[i, column];
-                        }
+                        standardizedResidual = residual / residualScale;
                     }
-
-                    adjustedHeightDiffError = sigma0 * Math.Sqrt(Math.Abs(q));
                 }
 
                 result.Residuals.Add(residual);
                 result.AdjustedHeightDiffs.Add(adjustedHeightDiff);
 
-                result.ObservationResults.Add(new ObservationAdjustmentResult
+                ObservationAdjustmentResult observationResult = new ObservationAdjustmentResult
                 {
                     Index = i + 1,
-                    FromPoint = obs.FromPoint,
-                    ToPoint = obs.ToPoint,
-                    ObservedHeightDiff = obs.HeightDiff,
-                    Distance = obs.Distance,
+                    FromPoint = observation.FromPoint,
+                    ToPoint = observation.ToPoint,
+                    ObservedHeightDiff = observation.HeightDiff,
+                    Distance = observation.Distance,
                     Weight = weights[i],
                     Residual = residual,
                     AdjustedHeightDiff = adjustedHeightDiff,
-                    AdjustedHeightDiffError = adjustedHeightDiffError
-                });
+                    AdjustedHeightDiffError = adjustedHeightDiffError,
+                    ResidualCofactor = residualCofactors[i],
+                    RedundancyContribution = redundancyContributions[i],
+                    StandardizedResidual = standardizedResidual
+                };
+                result.ObservationResults.Add(observationResult);
+
+                if (options.OutlierWarningThreshold > 0 &&
+                    double.IsFinite(standardizedResidual) &&
+                    Math.Abs(standardizedResidual) > options.OutlierWarningThreshold)
+                {
+                    string message =
+                        $"第 {i + 1} 条观测（{observation.FromPoint} -> {observation.ToPoint}）" +
+                        $"标准化残差为 {standardizedResidual:F3}，超过阈值 " +
+                        $"{options.OutlierWarningThreshold:F1}，可能存在粗差。";
+                    result.Warnings.Add(message);
+                    LogService.AddLog("[警告] " + message);
+                }
             }
 
             LogService.AddLog("间接平差计算完成。");
             LogService.AddLog($"观测数：{observationCount}");
             LogService.AddLog($"未知点数：{unknownCount}");
             LogService.AddLog($"多余观测数：{redundancy}");
+            LogService.AddLog($"法方程条件数估计：{conditionNumber:E3}");
 
             if (double.IsNaN(sigma0))
             {
@@ -250,10 +319,138 @@ namespace kcsj.Services
             }
             else
             {
-                LogService.AddLog($"单位权中误差：{sigma0:F6}");
+                LogService.AddLog($"单位权中误差：{sigma0:F6} m/√km");
             }
 
             return result;
+        }
+
+        private static Dictionary<string, double> ValidateKnownPoints(
+            List<KnownPoint> knownPoints)
+        {
+            Dictionary<string, double> knownElevations = new(StringComparer.OrdinalIgnoreCase);
+
+            foreach (KnownPoint point in knownPoints)
+            {
+                if (point == null)
+                {
+                    throw new ArgumentException("已知点数据中存在空项。");
+                }
+
+                if (string.IsNullOrWhiteSpace(point.Name))
+                {
+                    throw new ArgumentException("已知点数据中存在空点名。");
+                }
+
+                string name = point.Name.Trim();
+                if (double.IsNaN(point.Elevation) || double.IsInfinity(point.Elevation))
+                {
+                    throw new ArgumentException($"已知点 {name} 的高程不是有效数字。");
+                }
+
+                if (!knownElevations.TryAdd(name, point.Elevation))
+                {
+                    throw new ArgumentException($"已知点点名重复：{name}");
+                }
+            }
+
+            return knownElevations;
+        }
+
+        private static void ValidateObservations(
+            List<Observation> observations,
+            AdjustmentOptions options)
+        {
+            for (int i = 0; i < observations.Count; i++)
+            {
+                Observation observation = observations[i];
+                if (observation == null)
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测为空。");
+                }
+
+                if (string.IsNullOrWhiteSpace(observation.FromPoint) ||
+                    string.IsNullOrWhiteSpace(observation.ToPoint))
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测存在空点名。");
+                }
+
+                string from = observation.FromPoint.Trim();
+                string to = observation.ToPoint.Trim();
+                if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测起点和终点相同：{from}");
+                }
+
+                if (double.IsNaN(observation.HeightDiff) ||
+                    double.IsInfinity(observation.HeightDiff))
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测高差不是有效数字。");
+                }
+
+                if (double.IsNaN(observation.Distance) ||
+                    double.IsInfinity(observation.Distance) ||
+                    observation.Distance <= 0)
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测距离必须是大于 0 的有效数字。");
+                }
+
+                if (observation.StationCount is <= 0)
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测测站数必须大于 0。");
+                }
+
+                if (options.WeightModel == WeightModel.StationCount &&
+                    observation.StationCount is null)
+                {
+                    throw new InvalidOperationException(
+                        $"第 {i + 1} 条观测缺少测站数，无法按测站数定权。");
+                }
+            }
+        }
+
+        private static void ValidateOptions(AdjustmentOptions options)
+        {
+            if (options.OutlierWarningThreshold < 0)
+            {
+                throw new ArgumentException("粗差提示阈值不能小于 0。");
+            }
+
+            if (options.ConditionNumberWarningThreshold < 0)
+            {
+                throw new ArgumentException("条件数警告阈值不能小于 0。");
+            }
+
+            if (!Enum.IsDefined(options.WeightModel))
+            {
+                throw new ArgumentException("不支持的定权模型。");
+            }
+        }
+
+        private static double ComputeWeight(Observation observation, WeightModel weightModel) =>
+            weightModel switch
+            {
+                WeightModel.Distance => 1.0 / observation.Distance,
+                WeightModel.StationCount => 1.0 / observation.StationCount!.Value,
+                WeightModel.UnitWeight => 1.0,
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(weightModel), weightModel, "不支持的定权模型。")
+            };
+
+        private static double ClampNonNegative(double value, double scale, string errorMessage)
+        {
+            double tolerance = 1e-12 * Math.Max(1.0, Math.Abs(scale));
+            if (value >= 0)
+            {
+                return value;
+            }
+
+            if (value >= -tolerance)
+            {
+                return 0;
+            }
+
+            throw new InvalidOperationException(errorMessage);
         }
     }
 }

@@ -14,6 +14,17 @@ namespace kcsj.Models
         public double Sigma0 { get; set; }
 
         /// <summary>
+        /// 法方程条件数估计
+        /// </summary>
+        public double ConditionNumber { get; set; } = double.NaN;
+
+        public List<string> Warnings { get; } = new();
+
+        public List<LoopClosureResult> LoopClosures { get; } = new();
+
+        public List<KnownPointClosureResult> KnownPointClosures { get; } = new();
+
+        /// <summary>
         /// 未知点平差高程
         /// </summary>
         public Dictionary<string, double> UnknownElevations { get; } = new();
@@ -69,5 +80,20 @@ namespace kcsj.Models
         /// 平差后高差中误差
         /// </summary>
         public double AdjustedHeightDiffError { get; set; }
+
+        /// <summary>
+        /// 残差协因数 Qvv
+        /// </summary>
+        public double ResidualCofactor { get; set; }
+
+        /// <summary>
+        /// 冗余度贡献 r_i
+        /// </summary>
+        public double RedundancyContribution { get; set; }
+
+        /// <summary>
+        /// 标准化残差
+        /// </summary>
+        public double StandardizedResidual { get; set; } = double.NaN;
     }
 }

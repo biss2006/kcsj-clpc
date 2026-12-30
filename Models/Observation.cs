@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace kcsj.Models
+﻿namespace kcsj.Models
 {
     public class Observation
     {
@@ -13,12 +7,21 @@ namespace kcsj.Models
         public double HeightDiff { get; set; }
         public double Distance { get; set; }
 
-        public Observation(string fromPoint, string toPoint, double heightDiff, double distance)
+        /// <summary>可选测站数，用于按测站数定权。</summary>
+        public int? StationCount { get; set; }
+
+        public Observation(
+            string fromPoint,
+            string toPoint,
+            double heightDiff,
+            double distance,
+            int? stationCount = null)
         {
             FromPoint = fromPoint;
             ToPoint = toPoint;
             HeightDiff = heightDiff;
             Distance = distance;
+            StationCount = stationCount;
         }
     }
 }
