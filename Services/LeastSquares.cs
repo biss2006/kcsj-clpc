@@ -760,11 +760,24 @@ namespace kcsj.Services
                     throw new ArgumentException($"第 {i + 1} 条观测测站数必须大于 0。");
                 }
 
+                if (observation.CustomWeight is { } customWeight &&
+                    (!double.IsFinite(customWeight) || customWeight <= 0))
+                {
+                    throw new ArgumentException($"第 {i + 1} 条观测自定义权必须是大于 0 的有效数字。");
+                }
+
                 if (options.WeightModel == WeightModel.StationCount &&
                     observation.StationCount is null)
                 {
                     throw new InvalidOperationException(
                         $"第 {i + 1} 条观测缺少测站数，无法按测站数定权。");
+                }
+
+                if (options.WeightModel == WeightModel.CustomWeight &&
+                    observation.CustomWeight is null)
+                {
+                    throw new InvalidOperationException(
+                        $"第 {i + 1} 条观测缺少自定义权，无法按自定义权定权。");
                 }
             }
         }
@@ -818,6 +831,7 @@ namespace kcsj.Services
                 WeightModel.Distance => 1.0 / observation.Distance,
                 WeightModel.StationCount => 1.0 / observation.StationCount!.Value,
                 WeightModel.UnitWeight => 1.0,
+                WeightModel.CustomWeight => observation.CustomWeight!.Value,
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(weightModel), weightModel, "不支持的定权模型。")
             };

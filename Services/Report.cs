@@ -151,14 +151,16 @@ namespace kcsj.Services
             builder.AppendLine();
 
             builder.AppendLine("三、原始观测数据");
-            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t距离(km)\t测站数");
+            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t距离(km)\t测站数\t权");
             for (int i = 0; i < observations.Count; i++)
             {
                 Observation observation = observations[i];
                 string stations = observation.StationCount?.ToString() ?? "-";
+                string customWeight = observation.CustomWeight?.ToString("F6") ?? "-";
                 builder.AppendLine(
                     $"{i + 1}\t{observation.FromPoint}\t{observation.ToPoint}\t" +
-                    $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t{stations}");
+                    $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t" +
+                    $"{stations}\t{customWeight}");
             }
             builder.AppendLine();
 
@@ -249,6 +251,7 @@ namespace kcsj.Services
                 WeightModel.Distance => "按距离定权 (p = 1/S)",
                 WeightModel.StationCount => "按测站数定权 (p = 1/N)",
                 WeightModel.UnitWeight => "等权 (p = 1)",
+                WeightModel.CustomWeight => "自定义权",
                 _ => weightModel.ToString()
             };
 

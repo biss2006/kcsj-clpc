@@ -33,13 +33,15 @@ public static class InputParser
 
     public static string BuildObservationsPreview(IEnumerable<Observation> observations)
     {
-        StringBuilder text = new("起点\t终点\t高差(m)\t距离(km)\t测站数\n");
+        StringBuilder text = new("起点\t终点\t高差(m)\t距离(km)\t测站数\t权\n");
         foreach (Observation observation in observations)
         {
             string stations = observation.StationCount?.ToString(CultureInfo.InvariantCulture) ?? "-";
+            string customWeight = observation.CustomWeight?.ToString("F6", CultureInfo.InvariantCulture) ?? "-";
             text.AppendLine(
                 $"{observation.FromPoint}\t{observation.ToPoint}\t" +
-                $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t{stations}");
+                $"{observation.HeightDiff:F6}\t{observation.Distance:F4}\t" +
+                $"{stations}\t{customWeight}");
         }
 
         return text.ToString();
@@ -103,10 +105,10 @@ public static class InputParser
             }
 
             string[] parts = SplitLine(line);
-            if (parts.Length != 4 && parts.Length != 5)
+            if (parts.Length < 4 || parts.Length > 6)
             {
                 throw new FormatException(
-                    $"{sourceName} 第 {lineNumber} 行格式错误，应为：起点 终点 高差 距离 [测站数]");
+                    $"{sourceName} 第 {lineNumber} 行格式错误，应为：起点 终点 高差 距离 [测站数] [权]");
             }
 
             string from = parts[0].Trim();
@@ -127,7 +129,7 @@ public static class InputParser
             }
 
             int? stationCount = null;
-            if (parts.Length == 5)
+            if (parts.Length >= 5 && parts[4] != "-")
             {
                 if (!int.TryParse(
                         parts[4],
@@ -143,7 +145,22 @@ public static class InputParser
                 stationCount = stations;
             }
 
-            result.Add(new Observation(from, to, heightDiff, distance, stationCount));
+            double? customWeight = null;
+            if (parts.Length == 6 && parts[5] != "-")
+            {
+                if (!TryParseNumber(parts[5], out double weight) ||
+                    !double.IsFinite(weight) ||
+                    weight <= 0)
+                {
+                    throw new FormatException(
+                        $"{sourceName} 第 {lineNumber} 行自定义权必须是大于 0 的数字");
+                }
+
+                customWeight = weight;
+            }
+
+            result.Add(new Observation(
+                from, to, heightDiff, distance, stationCount, customWeight));
         }
 
         if (result.Count == 0)

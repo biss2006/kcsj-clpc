@@ -9,7 +9,10 @@ public enum WeightModel
     StationCount,
 
     /// <summary>等权观测：p = 1。</summary>
-    UnitWeight
+    UnitWeight,
+
+    /// <summary>使用观测自带的自定义权。</summary>
+    CustomWeight
 }
 
 public enum RobustWeightingMethod

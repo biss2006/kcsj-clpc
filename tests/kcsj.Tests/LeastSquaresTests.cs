@@ -88,6 +88,51 @@ public class LeastSquaresTests
     }
 
     [Fact]
+    public void Adjust_CustomWeightWeighting_UsesObservationWeight()
+    {
+        List<KnownPoint> known =
+        [
+            new KnownPoint("A", 0.0),
+            new KnownPoint("B", 2.0)
+        ];
+        List<Observation> observations =
+        [
+            new Observation("A", "P", 1.0, 1.0, null, 1.0),
+            new Observation("P", "B", 0.8, 1.0, null, 3.0)
+        ];
+
+        LeastSquaresResult result = LeastSquaresAdjustmentService.Adjust(
+            known,
+            observations,
+            new AdjustmentOptions { WeightModel = WeightModel.CustomWeight });
+
+        Assert.Equal(1.15, result.UnknownElevations["P"], 10);
+        Assert.Equal(1.0, result.ObservationResults[0].Weight, 10);
+        Assert.Equal(3.0, result.ObservationResults[1].Weight, 10);
+    }
+
+    [Fact]
+    public void Adjust_CustomWeightWeighting_ThrowsWhenWeightMissing()
+    {
+        List<KnownPoint> known =
+        [
+            new KnownPoint("A", 0.0)
+        ];
+        List<Observation> observations =
+        [
+            new Observation("A", "P", 1.0, 1.0)
+        ];
+
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () => LeastSquaresAdjustmentService.Adjust(
+                known,
+                observations,
+                new AdjustmentOptions { WeightModel = WeightModel.CustomWeight }));
+
+        Assert.Contains("缺少自定义权", exception.Message);
+    }
+
+    [Fact]
     public void Adjust_FlagsObservationWithLargeStandardizedResidual()
     {
         List<KnownPoint> known =

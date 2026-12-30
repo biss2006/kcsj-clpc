@@ -158,6 +158,12 @@ namespace kcsj.Services
                     result.Errors.Add($"第 {i + 1} 条观测测站数必须大于 0。");
                 }
 
+                if (obs.CustomWeight is { } customWeight &&
+                    (!double.IsFinite(customWeight) || customWeight <= 0))
+                {
+                    result.Errors.Add($"第 {i + 1} 条观测自定义权必须是大于 0 的有效数字。");
+                }
+
                 EdgeKey edge = string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0
                     ? new EdgeKey(from, to)
                     : new EdgeKey(to, from);

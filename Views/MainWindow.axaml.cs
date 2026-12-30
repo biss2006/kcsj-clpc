@@ -227,6 +227,7 @@ public partial class MainWindow : Window
             {
                 1 => WeightModel.StationCount,
                 2 => WeightModel.UnitWeight,
+                3 => WeightModel.CustomWeight,
                 _ => WeightModel.Distance
             },
             RobustWeighting = RobustMethodControl.SelectedIndex switch

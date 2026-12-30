@@ -27,14 +27,37 @@ public class InputParserTests
     }
 
     [Fact]
-    public void BuildObservationsPreview_IncludesStationCountColumn()
+    public void ParseObservationsText_AcceptsOptionalCustomWeight()
     {
-        var observations = InputParser.ParseObservationsText("A B 1.2 2.5 7\nA C 0.8 1.0");
+        var withStation = InputParser.ParseObservationsText("A B 1.2 2.5 7 0.5");
+        var withoutStation = InputParser.ParseObservationsText("A B 1.2 2.5 - 0.25");
+
+        Assert.Equal(0.5, Assert.Single(withStation).CustomWeight);
+        var observation = Assert.Single(withoutStation);
+        Assert.Null(observation.StationCount);
+        Assert.Equal(0.25, observation.CustomWeight);
+    }
+
+    [Fact]
+    public void ParseObservationsText_RejectsInvalidCustomWeight()
+    {
+        Assert.Throws<FormatException>(
+            () => InputParser.ParseObservationsText("A B 1.2 2.5 7 0"));
+        Assert.Throws<FormatException>(
+            () => InputParser.ParseObservationsText("A B 1.2 2.5 - -1"));
+    }
+
+    [Fact]
+    public void BuildObservationsPreview_IncludesStationCountAndWeightColumns()
+    {
+        var observations = InputParser.ParseObservationsText(
+            "A B 1.2 2.5 7 0.5\nA C 0.8 1.0");
 
         string preview = InputParser.BuildObservationsPreview(observations);
 
         Assert.Contains("测站数", preview);
-        Assert.Contains("\t7", preview);
-        Assert.Contains("\t-", preview);
+        Assert.Contains("权", preview);
+        Assert.Contains("\t7\t0.500000", preview);
+        Assert.Contains("\t-\t-", preview);
     }
 }
