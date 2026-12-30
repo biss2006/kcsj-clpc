@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using kcsj.I18n;
 
 namespace kcsj.Services
 {
@@ -23,7 +24,7 @@ namespace kcsj.Services
         {
             if (rowCount <= 0 || columnCount <= 0)
             {
-                throw new ArgumentException("矩阵行列数必须大于 0。");
+                throw new ArgumentException(Localization.Get("Error_MatrixDimensionsPositive"));
             }
 
             RowCount = rowCount;
@@ -41,7 +42,7 @@ namespace kcsj.Services
 
             if (RowCount <= 0 || ColumnCount <= 0)
             {
-                throw new ArgumentException("矩阵行列数必须大于 0。");
+                throw new ArgumentException(Localization.Get("Error_MatrixDimensionsPositive"));
             }
 
             values = new double[RowCount, ColumnCount];
@@ -59,7 +60,7 @@ namespace kcsj.Services
         {
             if (RowCount != other.RowCount || ColumnCount != other.ColumnCount)
             {
-                throw new ArgumentException("矩阵维度不匹配，无法相加。");
+                throw new ArgumentException(Localization.Get("Error_MatrixDimensionMismatchAdd"));
             }
 
             MatrixOperations result = new MatrixOperations(RowCount, ColumnCount);
@@ -77,7 +78,7 @@ namespace kcsj.Services
         {
             if (RowCount != other.RowCount || ColumnCount != other.ColumnCount)
             {
-                throw new ArgumentException("矩阵维度不匹配，无法相减。");
+                throw new ArgumentException(Localization.Get("Error_MatrixDimensionMismatchSub"));
             }
 
             MatrixOperations result = new MatrixOperations(RowCount, ColumnCount);
@@ -95,7 +96,7 @@ namespace kcsj.Services
         {
             if (ColumnCount != other.RowCount)
             {
-                throw new ArgumentException("矩阵维度不匹配，无法相乘。");
+                throw new ArgumentException(Localization.Get("Error_MatrixDimensionMismatchMultiply"));
             }
 
             MatrixOperations result = new MatrixOperations(RowCount, other.ColumnCount);
@@ -138,7 +139,7 @@ namespace kcsj.Services
                 {
                     if (!double.IsFinite(values[i, j]))
                     {
-                        throw new InvalidOperationException("矩阵包含非有限数值。");
+                        throw new InvalidOperationException(Localization.Get("Error_MatrixNonFinite"));
                     }
 
                     rowSum += Math.Abs(values[i, j]);
@@ -154,7 +155,7 @@ namespace kcsj.Services
         {
             if (RowCount != ColumnCount)
             {
-                throw new ArgumentException("只有方阵才有逆矩阵。");
+                throw new ArgumentException(Localization.Get("Error_MatrixSquareInverseOnly"));
             }
 
             int n = RowCount;
@@ -170,7 +171,7 @@ namespace kcsj.Services
                     double value = values[i, j];
                     if (!double.IsFinite(value))
                     {
-                        throw new InvalidOperationException("矩阵包含非有限数值，无法求逆。");
+                        throw new InvalidOperationException(Localization.Get("Error_MatrixNonFiniteInverse"));
                     }
 
                     augmented[i, j] = value;
@@ -184,7 +185,7 @@ namespace kcsj.Services
 
             if (maxAbs == 0)
             {
-                throw new InvalidOperationException("矩阵不可逆。");
+                throw new InvalidOperationException(Localization.Get("Error_MatrixSingular"));
             }
 
             double tolerance = SingularTolerance * maxAbs;
@@ -212,7 +213,7 @@ namespace kcsj.Services
 
                 if (pivotRow < 0 || Math.Abs(augmented[pivotRow, i]) <= tolerance)
                 {
-                    throw new InvalidOperationException("矩阵不可逆或接近奇异。");
+                    throw new InvalidOperationException(Localization.Get("Error_MatrixSingularOrNearSingular"));
                 }
 
                 if (pivotRow != i)
@@ -271,7 +272,7 @@ namespace kcsj.Services
         {
             if (rhs.RowCount != RowCount)
             {
-                throw new ArgumentException("矩阵行数不匹配，无法求解。");
+                throw new ArgumentException(Localization.Get("Error_MatrixRowMismatchSolve"));
             }
 
             (double[][] lower, double[] scales) = FactorSymmetricPositiveDefinite();
@@ -369,7 +370,7 @@ namespace kcsj.Services
         {
             if (RowCount != ColumnCount)
             {
-                throw new ArgumentException("只有方阵才能进行 Cholesky 分解。");
+                throw new ArgumentException(Localization.Get("Error_MatrixSquareCholeskyOnly"));
             }
 
             int n = RowCount;
@@ -380,12 +381,12 @@ namespace kcsj.Services
                 double diagonal = values[i, i];
                 if (!double.IsFinite(diagonal))
                 {
-                    throw new InvalidOperationException("矩阵包含非有限数值。");
+                    throw new InvalidOperationException(Localization.Get("Error_MatrixNonFinite"));
                 }
 
                 if (diagonal <= 0)
                 {
-                    throw new InvalidOperationException("法方程矩阵不是正定矩阵，水准网可能存在秩亏或观测不足。");
+                    throw new InvalidOperationException(Localization.Get("Error_MatrixNotPositiveDefinite"));
                 }
 
                 scales[i] = Math.Sqrt(diagonal);
@@ -403,7 +404,7 @@ namespace kcsj.Services
 
                     if (!double.IsFinite(value) || !double.IsFinite(transposeValue))
                     {
-                        throw new InvalidOperationException("矩阵包含非有限数值。");
+                        throw new InvalidOperationException(Localization.Get("Error_MatrixNonFinite"));
                     }
 
                     double tolerance = SingularTolerance * Math.Max(
@@ -411,7 +412,7 @@ namespace kcsj.Services
                         Math.Max(Math.Abs(value), Math.Abs(transposeValue)));
                     if (Math.Abs(value - transposeValue) > tolerance)
                     {
-                        throw new InvalidOperationException("法方程矩阵不对称。");
+                        throw new InvalidOperationException(Localization.Get("Error_MatrixAsymmetric"));
                     }
 
                     scaled[i][j] = 0.5 * (value + transposeValue) / (scales[i] * scales[j]);
@@ -440,7 +441,7 @@ namespace kcsj.Services
                         if (!double.IsFinite(sum) || sum <= CholeskyPivotTolerance)
                         {
                             throw new InvalidOperationException(
-                                "法方程矩阵奇异或接近奇异，水准网可能存在秩亏或观测条件不足。");
+                                Localization.Get("Error_MatrixSingularCholesky"));
                         }
 
                         lowerRow[i] = Math.Sqrt(sum);

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services
@@ -11,6 +12,8 @@ namespace kcsj.Services
         public static List<Observation> Observations { get; private set; } = new();
 
         public static string DataSource { get; private set; } = "";
+
+        public static string LocalizedDataSource => Localization.Translate(DataSource);
 
         public static bool HasData
         {
@@ -27,21 +30,21 @@ namespace kcsj.Services
         {
             if (knownPoints == null || knownPoints.Count == 0)
             {
-                throw new ArgumentException("已知点数据为空，不能保存数据。");
+                throw new ArgumentException(Localization.Get("Error_KnownPointsEmptyForSave"));
             }
 
             if (observations == null || observations.Count == 0)
             {
-                throw new ArgumentException("观测数据为空，不能保存数据。");
+                throw new ArgumentException(Localization.Get("Error_ObservationsEmptyForSave"));
             }
 
             KnownPoints = knownPoints.ToList();
             Observations = observations.ToList();
             DataSource = dataSource;
 
-            LogService.AddLog($"数据已更新，来源：{dataSource}");
-            LogService.AddLog($"已知点数量：{KnownPoints.Count}");
-            LogService.AddLog($"观测数据数量：{Observations.Count}");
+            LogService.AddLog(Localization.Format("Log_DataUpdated", LocalizedDataSource));
+            LogService.AddLog(Localization.Format("Log_KnownPointsCount", KnownPoints.Count));
+            LogService.AddLog(Localization.Format("Log_ObservationsCount", Observations.Count));
         }
 
         public static void Clear()
@@ -50,7 +53,7 @@ namespace kcsj.Services
             Observations.Clear();
             DataSource = "";
 
-            LogService.AddLog("数据已清空。");
+            LogService.AddLog(Localization.Get("Log_DataCleared"));
         }
     }
 }

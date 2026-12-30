@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services;
@@ -46,7 +47,8 @@ public sealed class NetworkTopology
             string name = point.Name.Trim();
             if (!knownElevations.TryAdd(name, point.Elevation))
             {
-                throw new ArgumentException($"已知点点名重复：{name}");
+                throw new ArgumentException(
+                    Localization.Format("Error_DuplicateKnownPoint", name));
             }
         }
 

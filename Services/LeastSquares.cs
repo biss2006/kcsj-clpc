@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services
@@ -46,12 +47,12 @@ namespace kcsj.Services
 
             if (knownPoints == null || knownPoints.Count == 0)
             {
-                throw new ArgumentException("已知点不能为空。");
+                throw new ArgumentException(Localization.Get("Error_KnownPointsRequired"));
             }
 
             if (observations == null || observations.Count == 0)
             {
-                throw new ArgumentException("观测数据不能为空。");
+                throw new ArgumentException(Localization.Get("Error_ObservationsRequired"));
             }
 
             Dictionary<string, double> knownElevations = ValidateKnownPoints(knownPoints);
@@ -62,9 +63,9 @@ namespace kcsj.Services
             if (topology.UnconnectedPoints.Count > 0)
             {
                 string names = string.Join(
-                    "、",
+                    Localization.Get("Common_ListSeparator"),
                     topology.UnconnectedPoints.OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
-                throw new InvalidOperationException($"点 {names} 没有与任何已知点连通。");
+                throw new InvalidOperationException(Localization.Format("Error_UnconnectedPoints", names));
             }
 
             List<string> unknownNames = topology.UnknownNames;
@@ -73,12 +74,12 @@ namespace kcsj.Services
 
             if (unknownCount == 0)
             {
-                throw new InvalidOperationException("没有未知点，不需要进行间接平差。");
+                throw new InvalidOperationException(Localization.Get("Error_NoUnknownPoints"));
             }
 
             if (observationCount < unknownCount)
             {
-                throw new InvalidOperationException("观测数小于未知数，无法进行最小二乘平差。");
+                throw new InvalidOperationException(Localization.Get("Error_InsufficientObservations"));
             }
 
             Dictionary<string, int> unknownIndex = topology.UnknownIndex;
@@ -119,7 +120,7 @@ namespace kcsj.Services
                 if (!double.IsFinite(weight) || weight <= 0)
                 {
                     throw new InvalidOperationException(
-                        $"第 {i + 1} 条观测的权不是有效正数。");
+                        Localization.Format("Error_InvalidWeight", i + 1));
                 }
 
                 baseWeights[i] = weight;
@@ -171,13 +172,14 @@ namespace kcsj.Services
                         unknownCount);
                 }
 
-                LogService.AddLog(
-                    $"抗差估计（{FormatRobustMethod(options.RobustWeighting)}）完成，" +
-                    $"迭代 {robustIterations} 次。");
+                LogService.AddLog(Localization.Format(
+                    "Log_RobustCompleted",
+                    FormatRobustMethod(options.RobustWeighting),
+                    robustIterations));
             }
             else if (options.RobustWeighting != RobustWeightingMethod.None)
             {
-                LogService.AddLog("多余观测数为 0，无法进行抗差估计。");
+                LogService.AddLog(Localization.Get("Log_RobustNoRedundancy"));
             }
 
             double[] weights = solution.Weights;
@@ -223,11 +225,9 @@ namespace kcsj.Services
                 double.IsFinite(conditionNumber) &&
                 conditionNumber > options.ConditionNumberWarningThreshold)
             {
-                string message =
-                    $"法方程条件数估计为 {conditionNumber:E3}，超过阈值 " +
-                    $"{options.ConditionNumberWarningThreshold:E3}，结果可能存在数值误差。";
+                string message = Localization.Format("Warning_ConditionNumber", conditionNumber, options.ConditionNumberWarningThreshold);
                 result.Warnings.Add(message);
-                LogService.AddLog("[警告] " + message);
+                LogService.AddLog(Localization.Get("WarningPrefix") + message);
             }
 
             if (!double.IsNaN(sigma0))
@@ -240,7 +240,7 @@ namespace kcsj.Services
                         sigma0,
                         closure.Misclosure,
                         closure.ClosureCofactor,
-                        $"闭合环（观测 {FormatObservationIndices(closure.ObservationIndices)}）");
+                        Localization.Format("Closure_LabelLoop", FormatObservationIndices(closure.ObservationIndices)));
                 }
 
                 foreach (KnownPointClosureResult closure in result.KnownPointClosures)
@@ -251,8 +251,11 @@ namespace kcsj.Services
                         sigma0,
                         closure.Misclosure,
                         closure.ClosureCofactor,
-                        $"已知点 {closure.FromPoint} -> {closure.ToPoint} 附合路线" +
-                        $"（观测 {FormatObservationIndices(closure.ObservationIndices)}）");
+                        Localization.Format(
+                            "Closure_LabelKnownRoute",
+                            closure.FromPoint,
+                            closure.ToPoint,
+                            FormatObservationIndices(closure.ObservationIndices)));
                 }
             }
 
@@ -297,7 +300,7 @@ namespace kcsj.Services
                 double pointCofactor = ClampNonNegative(
                     Qxx[i, i],
                     Math.Abs(Qxx[i, i]),
-                    $"未知点 {pointName} 的协因数出现明显负值，法方程可能存在数值不稳定。");
+                    Localization.Format("Error_NegativePointCofactor", pointName));
 
                 double pointError = double.IsNaN(sigma0)
                     ? double.NaN
@@ -367,12 +370,15 @@ namespace kcsj.Services
                     double.IsFinite(standardizedResidual) &&
                     Math.Abs(standardizedResidual) > options.OutlierWarningThreshold)
                 {
-                    string message =
-                        $"第 {i + 1} 条观测（{observation.FromPoint} -> {observation.ToPoint}）" +
-                        $"标准化残差为 {standardizedResidual:F3}，超过阈值 " +
-                        $"{options.OutlierWarningThreshold:F1}，可能存在粗差。";
+                    string message = Localization.Format(
+                        "Warning_OutlierResidual",
+                        i + 1,
+                        observation.FromPoint,
+                        observation.ToPoint,
+                        standardizedResidual,
+                        options.OutlierWarningThreshold);
                     result.Warnings.Add(message);
-                    LogService.AddLog("[警告] " + message);
+                    LogService.AddLog(Localization.Get("WarningPrefix") + message);
                     flagged = true;
                 }
 
@@ -380,39 +386,42 @@ namespace kcsj.Services
                     options.RobustWeighting != RobustWeightingMethod.None &&
                     robustWeightFactor < 0.5)
                 {
-                    string message =
-                        $"第 {i + 1} 条观测（{observation.FromPoint} -> {observation.ToPoint}）" +
-                        $"在抗差估计中被降权（抗差因子 = {robustWeightFactor:F3}），可能存在粗差。";
+                    string message = Localization.Format(
+                        "Warning_RobustDownweighted",
+                        i + 1,
+                        observation.FromPoint,
+                        observation.ToPoint,
+                        robustWeightFactor);
                     result.Warnings.Add(message);
-                    LogService.AddLog("[警告] " + message);
+                    LogService.AddLog(Localization.Get("WarningPrefix") + message);
                 }
             }
 
-            LogService.AddLog("间接平差计算完成。");
-            LogService.AddLog($"观测数：{observationCount}");
-            LogService.AddLog($"未知点数：{unknownCount}");
-            LogService.AddLog($"多余观测数：{redundancy}");
-            LogService.AddLog($"法方程条件数估计：{conditionNumber:E3}");
+            LogService.AddLog(Localization.Get("Log_AdjustmentCompleted"));
+            LogService.AddLog(Localization.Format("Report_ObservationCount", observationCount));
+            LogService.AddLog(Localization.Format("Report_UnknownCount", unknownCount));
+            LogService.AddLog(Localization.Format("Report_Redundancy", redundancy));
+            LogService.AddLog(Localization.Format("Log_ConditionNumber", conditionNumber));
 
             if (weakestPoint is not null)
             {
-                LogService.AddLog(
-                    $"最弱点：{weakestPoint}，高程中误差 = ±{weakestPointError:F4} m");
+                LogService.AddLog(Localization.Format(
+                    "Log_WeakestPoint", weakestPoint, weakestPointError));
             }
 
             if (double.IsNaN(sigma0))
             {
-                LogService.AddLog("单位权中误差：无法计算，多余观测数为 0。");
+                LogService.AddLog(Localization.Get("Log_Sigma0Unavailable"));
             }
             else
             {
-                string sigmaUnit = options.WeightModel switch
+                string sigmaUnit = Localization.Get(options.WeightModel switch
                 {
-                    WeightModel.Distance => "m/√km",
-                    WeightModel.StationCount => "m/√测站",
-                    _ => "m"
-                };
-                LogService.AddLog($"单位权中误差：{sigma0:F6} {sigmaUnit}");
+                    WeightModel.Distance => "Unit_m_per_sqrt_km",
+                    WeightModel.StationCount => "Unit_m_per_sqrt_station",
+                    _ => "Unit_m"
+                });
+                LogService.AddLog(Localization.Format("Log_Sigma0", sigma0, sigmaUnit));
             }
 
             return result;
@@ -513,14 +522,14 @@ namespace kcsj.Services
                 differenceCofactor = ClampNonNegative(
                     differenceCofactor,
                     differenceScale,
-                    "观测高差协因数出现明显负值，法方程可能存在数值不稳定。");
+                    Localization.Get("Error_NegativeAdjustedDiffCofactor"));
                 differenceCofactors[i] = differenceCofactor;
 
                 double residualCofactor = 1.0 / weights[i] - differenceCofactor;
                 residualCofactor = ClampNonNegative(
                     residualCofactor,
                     1.0 / weights[i],
-                    "观测残差协因数出现明显负值，法方程可能存在数值不稳定。");
+                    Localization.Get("Error_NegativeResidualCofactor"));
                 residualCofactors[i] = residualCofactor;
                 redundancyContributions[i] = residualCofactor * weights[i];
                 vtPv += weights[i] * residual * residual;
@@ -666,24 +675,21 @@ namespace kcsj.Services
                 return;
             }
 
-            string message =
-                $"{description} 的闭合差为 {misclosure:F6} m，标准化闭合差为 " +
-                $"{standardizedClosure:F3}，超过阈值 {options.OutlierWarningThreshold:F1}，" +
-                "可能存在粗差或已知点高程不一致。";
+            string message = Localization.Format("Warning_Closure", description, misclosure, standardizedClosure, options.OutlierWarningThreshold);
             result.Warnings.Add(message);
-            LogService.AddLog("[警告] " + message);
+            LogService.AddLog(Localization.Get("WarningPrefix") + message);
         }
 
         private static string FormatObservationIndices(IReadOnlyList<int> indices) =>
             string.Join(", ", indices.Select(index => (index + 1).ToString()));
 
         private static string FormatRobustMethod(RobustWeightingMethod method) =>
-            method switch
+            Localization.Get(method switch
             {
-                RobustWeightingMethod.Huber => "Huber",
-                RobustWeightingMethod.TukeyBiweight => "Tukey",
-                _ => "无"
-            };
+                RobustWeightingMethod.Huber => "Robust_Format_Huber",
+                RobustWeightingMethod.TukeyBiweight => "Robust_Format_Tukey",
+                _ => "Robust_Format_None"
+            });
 
         private static Dictionary<string, double> ValidateKnownPoints(
             List<KnownPoint> knownPoints)
@@ -694,23 +700,23 @@ namespace kcsj.Services
             {
                 if (point == null)
                 {
-                    throw new ArgumentException("已知点数据中存在空项。");
+                    throw new ArgumentException(Localization.Get("Error_KnownPointNull"));
                 }
 
                 if (string.IsNullOrWhiteSpace(point.Name))
                 {
-                    throw new ArgumentException("已知点数据中存在空点名。");
+                    throw new ArgumentException(Localization.Get("Error_KnownPointEmptyName"));
                 }
 
                 string name = point.Name.Trim();
                 if (double.IsNaN(point.Elevation) || double.IsInfinity(point.Elevation))
                 {
-                    throw new ArgumentException($"已知点 {name} 的高程不是有效数字。");
+                    throw new ArgumentException(Localization.Format("Error_KnownPointInvalidElevation", name));
                 }
 
                 if (!knownElevations.TryAdd(name, point.Elevation))
                 {
-                    throw new ArgumentException($"已知点点名重复：{name}");
+                    throw new ArgumentException(Localization.Format("Error_DuplicateKnownPoint", name));
                 }
             }
 
@@ -726,58 +732,58 @@ namespace kcsj.Services
                 Observation observation = observations[i];
                 if (observation == null)
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测为空。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationNull", i + 1));
                 }
 
                 if (string.IsNullOrWhiteSpace(observation.FromPoint) ||
                     string.IsNullOrWhiteSpace(observation.ToPoint))
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测存在空点名。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationEmptyName", i + 1));
                 }
 
                 string from = observation.FromPoint.Trim();
                 string to = observation.ToPoint.Trim();
                 if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测起点和终点相同：{from}");
+                    throw new ArgumentException(Localization.Format("Error_ObservationSameEndpoints", i + 1, from));
                 }
 
                 if (double.IsNaN(observation.HeightDiff) ||
                     double.IsInfinity(observation.HeightDiff))
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测高差不是有效数字。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationInvalidHeightDiff", i + 1));
                 }
 
                 if (double.IsNaN(observation.Distance) ||
                     double.IsInfinity(observation.Distance) ||
                     observation.Distance <= 0)
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测距离必须是大于 0 的有效数字。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationInvalidDistance", i + 1));
                 }
 
                 if (observation.StationCount is <= 0)
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测测站数必须大于 0。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationInvalidStationCount", i + 1));
                 }
 
                 if (observation.CustomWeight is { } customWeight &&
                     (!double.IsFinite(customWeight) || customWeight <= 0))
                 {
-                    throw new ArgumentException($"第 {i + 1} 条观测自定义权必须是大于 0 的有效数字。");
+                    throw new ArgumentException(Localization.Format("Error_ObservationInvalidCustomWeight", i + 1));
                 }
 
                 if (options.WeightModel == WeightModel.StationCount &&
                     observation.StationCount is null)
                 {
-                    throw new InvalidOperationException(
-                        $"第 {i + 1} 条观测缺少测站数，无法按测站数定权。");
+                    throw new InvalidOperationException(Localization.Format(
+                        "Error_ObservationMissingStationCount", i + 1));
                 }
 
                 if (options.WeightModel == WeightModel.CustomWeight &&
                     observation.CustomWeight is null)
                 {
-                    throw new InvalidOperationException(
-                        $"第 {i + 1} 条观测缺少自定义权，无法按自定义权定权。");
+                    throw new InvalidOperationException(Localization.Format(
+                        "Error_ObservationMissingCustomWeight", i + 1));
                 }
             }
         }
@@ -786,42 +792,42 @@ namespace kcsj.Services
         {
             if (options.OutlierWarningThreshold < 0)
             {
-                throw new ArgumentException("粗差提示阈值不能小于 0。");
+                throw new ArgumentException(Localization.Get("Error_OutlierThresholdNegative"));
             }
 
             if (options.ConditionNumberWarningThreshold < 0)
             {
-                throw new ArgumentException("条件数警告阈值不能小于 0。");
+                throw new ArgumentException(Localization.Get("Error_ConditionThresholdNegative"));
             }
 
             if (!Enum.IsDefined(options.WeightModel))
             {
-                throw new ArgumentException("不支持的定权模型。");
+                throw new ArgumentException(Localization.Get("Error_UnsupportedWeightModel"));
             }
 
             if (!Enum.IsDefined(options.RobustWeighting))
             {
-                throw new ArgumentException("不支持的抗差估计方法。");
+                throw new ArgumentException(Localization.Get("Error_UnsupportedRobustMethod"));
             }
 
             if (options.HuberThreshold <= 0)
             {
-                throw new ArgumentException("Huber 抗差阈值必须大于 0。");
+                throw new ArgumentException(Localization.Get("Error_HuberThreshold"));
             }
 
             if (options.TukeyThreshold <= 0)
             {
-                throw new ArgumentException("Tukey 抗差阈值必须大于 0。");
+                throw new ArgumentException(Localization.Get("Error_TukeyThreshold"));
             }
 
             if (options.MaxRobustIterations < 1)
             {
-                throw new ArgumentException("抗差最大迭代次数必须大于等于 1。");
+                throw new ArgumentException(Localization.Get("Error_MaxRobustIterations"));
             }
 
             if (options.RobustConvergenceTolerance <= 0)
             {
-                throw new ArgumentException("抗差收敛容差必须大于 0。");
+                throw new ArgumentException(Localization.Get("Error_RobustTolerance"));
             }
         }
 
@@ -833,7 +839,7 @@ namespace kcsj.Services
                 WeightModel.UnitWeight => 1.0,
                 WeightModel.CustomWeight => observation.CustomWeight!.Value,
                 _ => throw new ArgumentOutOfRangeException(
-                    nameof(weightModel), weightModel, "不支持的定权模型。")
+                    nameof(weightModel), weightModel, Localization.Get("Error_UnsupportedWeightModel"))
             };
 
         private static double ClampNonNegative(double value, double scale, string errorMessage)

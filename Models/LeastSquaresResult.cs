@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using kcsj.I18n;
 
 namespace kcsj.Models
 {
@@ -52,7 +53,7 @@ namespace kcsj.Models
         {
             if (string.IsNullOrWhiteSpace(pointA) || string.IsNullOrWhiteSpace(pointB))
             {
-                throw new ArgumentException("点名不能为空。");
+                throw new ArgumentException(Localization.Get("Error_PointNameEmpty"));
             }
 
             string a = pointA.Trim();
@@ -60,13 +61,13 @@ namespace kcsj.Models
             if (!AdjustedElevations.ContainsKey(a) &&
                 !AdjustedElevations.Keys.Any(name => string.Equals(name, a, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ArgumentException($"点 {a} 不存在。");
+                throw new ArgumentException(Localization.Format("Error_PointNotFound", a));
             }
 
             if (!AdjustedElevations.ContainsKey(b) &&
                 !AdjustedElevations.Keys.Any(name => string.Equals(name, b, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ArgumentException($"点 {b} 不存在。");
+                throw new ArgumentException(Localization.Format("Error_PointNotFound", b));
             }
 
             int indexA = UnknownPointNames.FindIndex(
@@ -81,7 +82,7 @@ namespace kcsj.Models
 
             if (double.IsNaN(Sigma0) || CofactorMatrix is null)
             {
-                throw new InvalidOperationException("无法计算相对中误差，可能没有多余观测。");
+                throw new InvalidOperationException(Localization.Get("Error_RelativeErrorUnavailable"));
             }
 
             double cofactor;
@@ -104,7 +105,7 @@ namespace kcsj.Models
 
             if (cofactor < 0)
             {
-                throw new InvalidOperationException("相对协因数出现负值，协方差矩阵可能数值不稳定。");
+                throw new InvalidOperationException(Localization.Get("Error_NegativeRelativeCofactor"));
             }
 
             return Sigma0 * Math.Sqrt(cofactor);

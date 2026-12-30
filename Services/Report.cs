@@ -1,4 +1,5 @@
 using System.Text;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services
@@ -9,28 +10,32 @@ namespace kcsj.Services
         {
             StringBuilder builder = new StringBuilder();
 
-            builder.AppendLine("========== 平差结果 ==========");
-            builder.AppendLine($"观测数：{result.ObservationCount}");
-            builder.AppendLine($"未知点数：{result.UnknownCount}");
-            builder.AppendLine($"多余观测数：{result.Redundancy}");
-            builder.AppendLine($"单位权中误差：{FormatSigma0(result)}");
-            builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
+            builder.AppendLine(Localization.Get("Report_ResultHeader"));
+            builder.AppendLine(Localization.Format("Report_ObservationCount", result.ObservationCount));
+            builder.AppendLine(Localization.Format("Report_UnknownCount", result.UnknownCount));
+            builder.AppendLine(Localization.Format("Report_Redundancy", result.Redundancy));
+            builder.AppendLine(Localization.Format("Report_Sigma0", FormatSigma0(result)));
+            builder.AppendLine(Localization.Format("Report_WeightModel", FormatWeightModel(result.WeightModel)));
             if (result.RobustWeighting != RobustWeightingMethod.None)
             {
-                builder.AppendLine(
-                    $"抗差估计：{FormatRobustMethod(result.RobustWeighting)}" +
-                    $"（迭代 {result.RobustIterations} 次）");
+                builder.AppendLine(Localization.Format(
+                    "Report_RobustEstimation",
+                    FormatRobustMethod(result.RobustWeighting),
+                    result.RobustIterations));
             }
-            builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
+            builder.AppendLine(Localization.Format(
+                "Report_ConditionNumber", FormatScientific(result.ConditionNumber)));
             if (result.WeakestPoint is not null)
             {
-                builder.AppendLine(
-                    $"最弱点：{result.WeakestPoint}（中误差 ±{FormatValue(result.WeakestPointError, 4)} m）");
+                builder.AppendLine(Localization.Format(
+                    "Report_WeakestPoint",
+                    result.WeakestPoint,
+                    FormatValue(result.WeakestPointError, 4)));
             }
             builder.AppendLine();
 
-            builder.AppendLine("一、未知点高程平差值");
-            builder.AppendLine("点名\t平差高程(m)\t中误差(m)");
+            builder.AppendLine(Localization.Get("Report_SectionUnknownElevations"));
+            builder.AppendLine(Localization.Get("Report_Header_UnknownElevations"));
             foreach (KeyValuePair<string, double> item in result.UnknownElevations)
             {
                 double error = result.UnknownElevationErrors.TryGetValue(item.Key, out double value)
@@ -41,9 +46,8 @@ namespace kcsj.Services
             }
             builder.AppendLine();
 
-            builder.AppendLine("二、高差平差值");
-            builder.AppendLine(
-                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t中误差(m)\t标准化残差");
+            builder.AppendLine(Localization.Get("Report_SectionAdjustedDiffs"));
+            builder.AppendLine(Localization.Get("Report_Header_AdjustedDiffs"));
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
@@ -58,14 +62,14 @@ namespace kcsj.Services
             if (result.LoopClosures.Count > 0 || result.KnownPointClosures.Count > 0)
             {
                 builder.AppendLine();
-                builder.AppendLine("三、闭合差检核");
+                builder.AppendLine(Localization.Get("Report_SectionClosureCheck"));
                 AppendClosureDiagnostics(builder, result);
             }
 
             if (result.Warnings.Count > 0)
             {
                 builder.AppendLine();
-                builder.AppendLine("四、警告信息");
+                builder.AppendLine(Localization.Get("Report_SectionWarningsShort"));
                 foreach (string warning in result.Warnings)
                 {
                     builder.AppendLine(warning);
@@ -79,7 +83,7 @@ namespace kcsj.Services
         {
             StringBuilder builder = new StringBuilder();
 
-            builder.AppendLine("点名\t高程平差值(m)\t中误差(m)");
+            builder.AppendLine(Localization.Get("Report_Header_HeightText"));
             foreach (KeyValuePair<string, double> item in result.UnknownElevations)
             {
                 double error = result.UnknownElevationErrors.TryGetValue(item.Key, out double value)
@@ -96,7 +100,7 @@ namespace kcsj.Services
         {
             StringBuilder builder = new StringBuilder();
 
-            builder.AppendLine("序号\t起点\t终点\t高差平差值(m)\t中误差(m)");
+            builder.AppendLine(Localization.Get("Report_Header_SurveyText"));
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
@@ -116,42 +120,47 @@ namespace kcsj.Services
         {
             StringBuilder builder = new StringBuilder();
 
-            builder.AppendLine("水准网平差报告");
-            builder.AppendLine($"生成时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            builder.AppendLine(Localization.Get("Report_Title"));
+            builder.AppendLine(Localization.Format(
+                "Report_GeneratedAt", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
             builder.AppendLine();
 
-            builder.AppendLine("一、基本信息");
-            builder.AppendLine($"数据来源：{DataStore.DataSource}");
-            builder.AppendLine($"已知点数：{knownPoints.Count}");
-            builder.AppendLine($"观测数：{result.ObservationCount}");
-            builder.AppendLine($"未知点数：{result.UnknownCount}");
-            builder.AppendLine($"多余观测数：{result.Redundancy}");
-            builder.AppendLine($"单位权中误差：{FormatSigma0(result)}");
-            builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
+            builder.AppendLine(Localization.Get("Report_SectionBasicInfo"));
+            builder.AppendLine(Localization.Format("Report_DataSource", DataStore.LocalizedDataSource));
+            builder.AppendLine(Localization.Format("Report_KnownPointCount", knownPoints.Count));
+            builder.AppendLine(Localization.Format("Report_ObservationCount", result.ObservationCount));
+            builder.AppendLine(Localization.Format("Report_UnknownCount", result.UnknownCount));
+            builder.AppendLine(Localization.Format("Report_Redundancy", result.Redundancy));
+            builder.AppendLine(Localization.Format("Report_Sigma0", FormatSigma0(result)));
+            builder.AppendLine(Localization.Format("Report_WeightModel", FormatWeightModel(result.WeightModel)));
             if (result.RobustWeighting != RobustWeightingMethod.None)
             {
-                builder.AppendLine(
-                    $"抗差估计：{FormatRobustMethod(result.RobustWeighting)}" +
-                    $"（迭代 {result.RobustIterations} 次）");
+                builder.AppendLine(Localization.Format(
+                    "Report_RobustEstimation",
+                    FormatRobustMethod(result.RobustWeighting),
+                    result.RobustIterations));
             }
-            builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
+            builder.AppendLine(Localization.Format(
+                "Report_ConditionNumber", FormatScientific(result.ConditionNumber)));
             if (result.WeakestPoint is not null)
             {
-                builder.AppendLine(
-                    $"最弱点：{result.WeakestPoint}（中误差 ±{FormatValue(result.WeakestPointError, 4)} m）");
+                builder.AppendLine(Localization.Format(
+                    "Report_WeakestPoint",
+                    result.WeakestPoint,
+                    FormatValue(result.WeakestPointError, 4)));
             }
             builder.AppendLine();
 
-            builder.AppendLine("二、已知点数据");
-            builder.AppendLine("点名\t高程(m)");
+            builder.AppendLine(Localization.Get("Report_SectionKnownPoints"));
+            builder.AppendLine(Localization.Get("Report_Header_KnownPoints"));
             foreach (KnownPoint point in knownPoints)
             {
                 builder.AppendLine($"{point.Name}\t{point.Elevation:F4}");
             }
             builder.AppendLine();
 
-            builder.AppendLine("三、原始观测数据");
-            builder.AppendLine("序号\t起点\t终点\t观测高差(m)\t距离(km)\t测站数\t权");
+            builder.AppendLine(Localization.Get("Report_SectionObservations"));
+            builder.AppendLine(Localization.Get("Report_Header_Observations"));
             for (int i = 0; i < observations.Count; i++)
             {
                 Observation observation = observations[i];
@@ -164,18 +173,16 @@ namespace kcsj.Services
             }
             builder.AppendLine();
 
-            builder.AppendLine("四、高程成果");
+            builder.AppendLine(Localization.Get("Report_SectionElevationResults"));
             builder.Append(BuildHeightText(result));
             builder.AppendLine();
 
-            builder.AppendLine("五、高差成果");
+            builder.AppendLine(Localization.Get("Report_SectionHeightDiffResults"));
             builder.Append(BuildSurveyText(result));
             builder.AppendLine();
 
-            builder.AppendLine("六、观测改正数");
-            builder.AppendLine(
-                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t" +
-                "基准权\t有效权\t抗差因子\t残差协因数 Qvv\t冗余度贡献 r_i\t标准化残差");
+            builder.AppendLine(Localization.Get("Report_SectionCorrections"));
+            builder.AppendLine(Localization.Get("Report_Header_Corrections"));
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
@@ -191,17 +198,17 @@ namespace kcsj.Services
             }
             builder.AppendLine();
 
-            builder.AppendLine("七、闭合差检核");
+            builder.AppendLine(Localization.Get("Report_SectionClosureFull"));
             AppendClosureDiagnostics(builder, result);
             builder.AppendLine();
 
-            builder.AppendLine("八、未知点高程协方差矩阵 (m²)");
+            builder.AppendLine(Localization.Get("Report_SectionCovariance"));
             AppendCovarianceMatrix(builder, result);
             builder.AppendLine();
 
             if (result.Warnings.Count > 0)
             {
-                builder.AppendLine("九、警告信息");
+                builder.AppendLine(Localization.Get("Report_SectionWarningsFull"));
                 foreach (string warning in result.Warnings)
                 {
                     builder.AppendLine(warning);
@@ -217,13 +224,13 @@ namespace kcsj.Services
         {
             if (result.LoopClosures.Count == 0 && result.KnownPointClosures.Count == 0)
             {
-                builder.AppendLine("未检测到闭合环或已知点附合路线。");
+                builder.AppendLine(Localization.Get("Report_NoClosures"));
                 return;
             }
 
             if (result.LoopClosures.Count > 0)
             {
-                builder.AppendLine("闭合环\t闭合差(m)\t路线总长(km)\t归一化闭合差(m/√km)");
+                builder.AppendLine(Localization.Get("Report_Header_LoopClosures"));
                 foreach (LoopClosureResult closure in result.LoopClosures)
                 {
                     string indices = string.Join(
@@ -236,8 +243,7 @@ namespace kcsj.Services
 
             if (result.KnownPointClosures.Count > 0)
             {
-                builder.AppendLine(
-                    "已知点附合路线\t推算高差(m)\t已知高差(m)\t不符值(m)\t路线长(km)");
+                builder.AppendLine(Localization.Get("Report_Header_KnownPointClosures"));
                 foreach (KnownPointClosureResult closure in result.KnownPointClosures)
                 {
                     builder.AppendLine(
@@ -255,11 +261,11 @@ namespace kcsj.Services
         {
             if (result.CovarianceMatrix is null || result.UnknownPointNames.Count == 0)
             {
-                builder.AppendLine("无法计算协方差矩阵（可能没有多余观测）。");
+                builder.AppendLine(Localization.Get("Report_NoCovariance"));
                 return;
             }
 
-            builder.Append("点名\t");
+            builder.Append(Localization.Get("Report_Header_Covariance"));
             builder.AppendLine(string.Join("\t", result.UnknownPointNames));
 
             for (int row = 0; row < result.UnknownPointNames.Count; row++)
@@ -279,45 +285,47 @@ namespace kcsj.Services
         {
             if (!double.IsFinite(result.Sigma0))
             {
-                return "无法计算";
+                return Localization.Get("Common_NotAvailable");
             }
 
-            string unit = result.WeightModel switch
+            string unit = Localization.Get(result.WeightModel switch
             {
-                WeightModel.Distance => "m/√km",
-                WeightModel.StationCount => "m/√测站",
-                _ => "m"
-            };
+                WeightModel.Distance => "Unit_m_per_sqrt_km",
+                WeightModel.StationCount => "Unit_m_per_sqrt_station",
+                _ => "Unit_m"
+            });
 
             return $"{result.Sigma0:F6} {unit}";
         }
 
         private static string FormatWeightModel(WeightModel weightModel) =>
-            weightModel switch
+            Localization.Get(weightModel switch
             {
-                WeightModel.Distance => "按距离定权 (p = 1/S)",
-                WeightModel.StationCount => "按测站数定权 (p = 1/N)",
-                WeightModel.UnitWeight => "等权 (p = 1)",
-                WeightModel.CustomWeight => "自定义权",
-                _ => weightModel.ToString()
-            };
+                WeightModel.Distance => "WeightModel_Report_Distance",
+                WeightModel.StationCount => "WeightModel_Report_StationCount",
+                WeightModel.UnitWeight => "WeightModel_Report_UnitWeight",
+                WeightModel.CustomWeight => "WeightModel_Report_CustomWeight",
+                _ => "Error_UnsupportedWeightModel"
+            });
 
         private static string FormatRobustMethod(RobustWeightingMethod method) =>
-            method switch
+            Localization.Get(method switch
             {
-                RobustWeightingMethod.Huber => "Huber",
-                RobustWeightingMethod.TukeyBiweight => "Tukey 双权",
-                _ => "不启用"
-            };
+                RobustWeightingMethod.Huber => "Robust_Report_Huber",
+                RobustWeightingMethod.TukeyBiweight => "Robust_Report_Tukey",
+                _ => "Robust_Report_None"
+            });
 
         private static string FormatScientific(double value) =>
-            double.IsFinite(value) ? value.ToString("E3") : "无法计算";
+            double.IsFinite(value)
+                ? value.ToString("E3")
+                : Localization.Get("Common_NotAvailable");
 
         private static string FormatValue(double value, int digits)
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
             {
-                return "无法计算";
+                return Localization.Get("Common_NotAvailable");
             }
 
             return value.ToString($"F{digits}");

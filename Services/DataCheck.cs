@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services
@@ -17,24 +18,24 @@ namespace kcsj.Services
         {
             var lines = new List<string>();
 
-            lines.Add("数据检查结果:");
+            lines.Add(Localization.Get("DataCheck_LogHeader"));
 
             foreach (string info in Infos)
             {
-                lines.Add("[信息] " + info);
+                lines.Add(Localization.Get("DataCheck_PrefixInfo") + info);
             }
 
             foreach (string warning in Warnings)
             {
-                lines.Add("[警告] " + warning);
+                lines.Add(Localization.Get("WarningPrefix") + warning);
             }
 
             foreach (string error in Errors)
             {
-                lines.Add("[错误] " + error);
+                lines.Add(Localization.Get("DataCheck_PrefixError") + error);
             }
 
-            lines.Add(IsValid ? "数据检查通过。" : "数据检查未通过。");
+            lines.Add(Localization.Get(IsValid ? "DataCheck_Passed" : "DataCheck_Failed"));
 
             return string.Join(Environment.NewLine, lines);
         }
@@ -52,20 +53,20 @@ namespace kcsj.Services
 
             if (knownPoints == null || knownPoints.Count == 0)
             {
-                result.Errors.Add("未导入已知点数据。");
+                result.Errors.Add(Localization.Get("DataCheck_NoKnownPoints"));
             }
             else
             {
-                result.Infos.Add($"已知点数量：{knownPoints.Count}");
+                result.Infos.Add(Localization.Format("Log_KnownPointsCount", knownPoints.Count));
             }
 
             if (observations == null || observations.Count == 0)
             {
-                result.Errors.Add("未导入观测数据。");
+                result.Errors.Add(Localization.Get("DataCheck_NoObservations"));
             }
             else
             {
-                result.Infos.Add($"观测数据数量：{observations.Count}");
+                result.Infos.Add(Localization.Format("Log_ObservationsCount", observations.Count));
             }
 
             if (!result.IsValid)
@@ -89,7 +90,7 @@ namespace kcsj.Services
         {
             if (!Enum.IsDefined(options.WeightModel))
             {
-                result.Errors.Add("不支持的定权模型。");
+                result.Errors.Add(Localization.Get("Error_UnsupportedWeightModel"));
                 return;
             }
 
@@ -99,8 +100,8 @@ namespace kcsj.Services
                 {
                     if (observations[i].StationCount is null)
                     {
-                        result.Errors.Add(
-                            $"第 {i + 1} 条观测缺少测站数，无法按测站数定权。");
+                        result.Errors.Add(Localization.Format(
+                            "Error_ObservationMissingStationCount", i + 1));
                     }
                 }
             }
@@ -110,8 +111,8 @@ namespace kcsj.Services
                 {
                     if (observations[i].CustomWeight is null)
                     {
-                        result.Errors.Add(
-                            $"第 {i + 1} 条观测缺少自定义权，无法按自定义权定权。");
+                        result.Errors.Add(Localization.Format(
+                            "Error_ObservationMissingCustomWeight", i + 1));
                     }
                 }
             }
@@ -129,7 +130,8 @@ namespace kcsj.Services
 
                 if (string.IsNullOrWhiteSpace(point.Name))
                 {
-                    result.Errors.Add($"第 {i + 1} 个已知点点名为空。");
+                    result.Errors.Add(Localization.Format(
+                        "DataCheck_KnownPointEmptyName", i + 1));
                     continue;
                 }
 
@@ -137,12 +139,13 @@ namespace kcsj.Services
 
                 if (!names.Add(name))
                 {
-                    result.Errors.Add($"已知点点名重复：{name}");
+                    result.Errors.Add(Localization.Format("Error_DuplicateKnownPoint", name));
                 }
 
                 if (double.IsNaN(point.Elevation) || double.IsInfinity(point.Elevation))
                 {
-                    result.Errors.Add($"已知点 {name} 的高程不是有效数字。");
+                    result.Errors.Add(Localization.Format(
+                        "Error_KnownPointInvalidElevation", name));
                 }
             }
         }
@@ -159,13 +162,15 @@ namespace kcsj.Services
 
                 if (string.IsNullOrWhiteSpace(obs.FromPoint))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测起点为空。");
+                    result.Errors.Add(Localization.Format(
+                        "DataCheck_ObservationEmptyFrom", i + 1));
                     continue;
                 }
 
                 if (string.IsNullOrWhiteSpace(obs.ToPoint))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测终点为空。");
+                    result.Errors.Add(Localization.Format(
+                        "DataCheck_ObservationEmptyTo", i + 1));
                     continue;
                 }
 
@@ -174,32 +179,38 @@ namespace kcsj.Services
 
                 if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测起点和终点相同：{from}");
+                    result.Errors.Add(Localization.Format(
+                        "Error_ObservationSameEndpoints", i + 1, from));
                 }
 
                 if (double.IsNaN(obs.HeightDiff) || double.IsInfinity(obs.HeightDiff))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测高差不是有效数字。");
+                    result.Errors.Add(Localization.Format(
+                        "Error_ObservationInvalidHeightDiff", i + 1));
                 }
 
                 if (double.IsNaN(obs.Distance) || double.IsInfinity(obs.Distance))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测距离不是有效数字。");
+                    result.Errors.Add(Localization.Format(
+                        "DataCheck_ObservationDistanceNotNumber", i + 1));
                 }
                 else if (obs.Distance <= 0)
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测距离必须大于 0。");
+                    result.Errors.Add(Localization.Format(
+                        "Error_ObservationInvalidDistance", i + 1));
                 }
 
                 if (obs.StationCount is <= 0)
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测测站数必须大于 0。");
+                    result.Errors.Add(Localization.Format(
+                        "Error_ObservationInvalidStationCount", i + 1));
                 }
 
                 if (obs.CustomWeight is { } customWeight &&
                     (!double.IsFinite(customWeight) || customWeight <= 0))
                 {
-                    result.Errors.Add($"第 {i + 1} 条观测自定义权必须是大于 0 的有效数字。");
+                    result.Errors.Add(Localization.Format(
+                        "Error_ObservationInvalidCustomWeight", i + 1));
                 }
 
                 EdgeKey edge = string.Compare(from, to, StringComparison.OrdinalIgnoreCase) < 0
@@ -208,7 +219,8 @@ namespace kcsj.Services
 
                 if (!edges.Add(edge))
                 {
-                    result.Warnings.Add($"第 {i + 1} 条观测边可能重复：{from} - {to}");
+                    result.Warnings.Add(Localization.Format(
+                        "DataCheck_DuplicateEdge", i + 1, from, to));
                 }
             }
         }
@@ -228,30 +240,37 @@ namespace kcsj.Services
             foreach (string name in topology.UnconnectedPoints
                          .OrderBy(item => item, StringComparer.OrdinalIgnoreCase))
             {
-                result.Errors.Add($"点 {name} 没有与任何已知点连通。");
+                result.Errors.Add(Localization.Format("Error_UnconnectedPoints", name));
             }
 
-            result.Infos.Add($"总点数：{topology.AllPointNames.Count}");
-            result.Infos.Add($"未知点数：{topology.UnknownNames.Count}");
+            result.Infos.Add(Localization.Format(
+                "DataCheck_TotalPoints", topology.AllPointNames.Count));
+            result.Infos.Add(Localization.Format(
+                "Report_UnknownCount", topology.UnknownNames.Count));
 
             foreach (LoopClosureResult closure in topology.LoopClosures)
             {
                 string indices = FormatObservationIndices(closure.ObservationIndices);
-                result.Infos.Add(
-                    $"闭合环（观测 {indices}）：闭合差 = {closure.Misclosure:F6} m，" +
-                    $"路线总长 = {closure.TotalDistanceKm:F4} km，" +
-                    $"归一化闭合差 = {closure.NormalizedMisclosure:F6} m/√km");
+                result.Infos.Add(Localization.Format(
+                    "DataCheck_LoopClosure",
+                    indices,
+                    closure.Misclosure,
+                    closure.TotalDistanceKm,
+                    closure.NormalizedMisclosure));
             }
 
             foreach (KnownPointClosureResult closure in topology.KnownPointClosures)
             {
                 string indices = FormatObservationIndices(closure.ObservationIndices);
-                result.Infos.Add(
-                    $"已知点 {closure.FromPoint} -> {closure.ToPoint} 附合路线" +
-                    $"（观测 {indices}）：推算高差 = {closure.ObservedHeightDifference:F6} m，" +
-                    $"已知高差 = {closure.KnownHeightDifference:F6} m，" +
-                    $"不符值 = {closure.Misclosure:F6} m，" +
-                    $"路线长 = {closure.RouteDistanceKm:F4} km");
+                result.Infos.Add(Localization.Format(
+                    "DataCheck_KnownPointClosure",
+                    closure.FromPoint,
+                    closure.ToPoint,
+                    indices,
+                    closure.ObservedHeightDifference,
+                    closure.KnownHeightDifference,
+                    closure.Misclosure,
+                    closure.RouteDistanceKm));
             }
         }
 
@@ -289,15 +308,16 @@ namespace kcsj.Services
             int observationCount = observations.Count;
             int redundancy = observationCount - unknownCount;
 
-            result.Infos.Add($"多余观测数：r = {observationCount} - {unknownCount} = {redundancy}");
+            result.Infos.Add(Localization.Format(
+                "DataCheck_Redundancy", observationCount, unknownCount, redundancy));
 
             if (observationCount < unknownCount)
             {
-                result.Errors.Add("观测数少于未知点数，无法平差。");
+                result.Errors.Add(Localization.Get("Error_InsufficientObservationsCheck"));
             }
             else if (redundancy == 0)
             {
-                result.Warnings.Add("多余观测数为 0，无法进行精度评定。");
+                result.Warnings.Add(Localization.Get("Warning_ZeroRedundancy"));
             }
         }
 

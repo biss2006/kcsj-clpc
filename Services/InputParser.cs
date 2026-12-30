@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using kcsj.I18n;
 using kcsj.Models;
 
 namespace kcsj.Services;
@@ -15,14 +16,14 @@ public static class InputParser
         ParseObservations(File.ReadLines(filePath, Encoding.UTF8), Path.GetFileName(filePath));
 
     public static List<KnownPoint> ParseKnownPointsText(string text) =>
-        ParseKnownPoints(SplitText(text), "手动输入");
+        ParseKnownPoints(SplitText(text), Localization.Get("DataSource_ManualInput"));
 
     public static List<Observation> ParseObservationsText(string text) =>
-        ParseObservations(SplitText(text), "手动输入");
+        ParseObservations(SplitText(text), Localization.Get("DataSource_ManualInput"));
 
     public static string BuildKnownPointsPreview(IEnumerable<KnownPoint> points)
     {
-        StringBuilder text = new("点名\t高程(m)\n");
+        StringBuilder text = new(Localization.Get("Preview_Header_KnownPoints") + "\n");
         foreach (KnownPoint point in points)
         {
             text.AppendLine($"{point.Name}\t{point.Elevation:F4}");
@@ -33,7 +34,7 @@ public static class InputParser
 
     public static string BuildObservationsPreview(IEnumerable<Observation> observations)
     {
-        StringBuilder text = new("起点\t终点\t高差(m)\t距离(km)\t测站数\t权\n");
+        StringBuilder text = new(Localization.Get("Preview_Header_Observations") + "\n");
         foreach (Observation observation in observations)
         {
             string stations = observation.StationCount?.ToString(CultureInfo.InvariantCulture) ?? "-";
@@ -65,18 +66,21 @@ public static class InputParser
             string[] parts = SplitLine(line);
             if (parts.Length != 2)
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行格式错误，应为：点名 高程");
+                throw new FormatException(
+                    Localization.Format("Error_ParseKnownPointFormat", sourceName, lineNumber));
             }
 
             string name = parts[0].Trim();
             if (!names.Add(name))
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行点名重复：{name}");
+                throw new FormatException(
+                    Localization.Format("Error_ParseDuplicateKnownPoint", sourceName, lineNumber, name));
             }
 
             if (!TryParseNumber(parts[1], out double elevation))
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行高程不是有效数字");
+                throw new FormatException(
+                    Localization.Format("Error_ParseInvalidElevation", sourceName, lineNumber));
             }
 
             result.Add(new KnownPoint(name, elevation));
@@ -84,7 +88,8 @@ public static class InputParser
 
         if (result.Count == 0)
         {
-            throw new FormatException($"{sourceName} 中没有有效的已知点数据");
+            throw new FormatException(
+                Localization.Format("Error_ParseNoKnownPoints", sourceName));
         }
 
         return result;
@@ -108,24 +113,27 @@ public static class InputParser
             if (parts.Length < 4 || parts.Length > 6)
             {
                 throw new FormatException(
-                    $"{sourceName} 第 {lineNumber} 行格式错误，应为：起点 终点 高差 距离 [测站数] [权]");
+                    Localization.Format("Error_ParseObservationFormat", sourceName, lineNumber));
             }
 
             string from = parts[0].Trim();
             string to = parts[1].Trim();
             if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase))
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行起点和终点不能相同");
+                throw new FormatException(
+                    Localization.Format("Error_ParseSameEndpoints", sourceName, lineNumber));
             }
 
             if (!TryParseNumber(parts[2], out double heightDiff))
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行高差不是有效数字");
+                throw new FormatException(
+                    Localization.Format("Error_ParseInvalidHeightDiff", sourceName, lineNumber));
             }
 
             if (!TryParseNumber(parts[3], out double distance) || distance <= 0)
             {
-                throw new FormatException($"{sourceName} 第 {lineNumber} 行距离必须是大于 0 的数字");
+                throw new FormatException(
+                    Localization.Format("Error_ParseInvalidDistance", sourceName, lineNumber));
             }
 
             int? stationCount = null;
@@ -139,7 +147,7 @@ public static class InputParser
                     stations <= 0)
                 {
                     throw new FormatException(
-                        $"{sourceName} 第 {lineNumber} 行测站数必须是大于 0 的整数");
+                        Localization.Format("Error_ParseInvalidStationCount", sourceName, lineNumber));
                 }
 
                 stationCount = stations;
@@ -153,7 +161,7 @@ public static class InputParser
                     weight <= 0)
                 {
                     throw new FormatException(
-                        $"{sourceName} 第 {lineNumber} 行自定义权必须是大于 0 的数字");
+                        Localization.Format("Error_ParseInvalidCustomWeight", sourceName, lineNumber));
                 }
 
                 customWeight = weight;
@@ -165,7 +173,8 @@ public static class InputParser
 
         if (result.Count == 0)
         {
-            throw new FormatException($"{sourceName} 中没有有效的观测数据");
+            throw new FormatException(
+                Localization.Format("Error_ParseNoObservations", sourceName));
         }
 
         return result;
