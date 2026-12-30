@@ -1,18 +1,16 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace kcsj.Services
 {
     public class MatrixOperations
     {
-        private const double eps = 1e-2;
+        private const double SingularTolerance = 1e-12;
+        private const double CholeskyPivotTolerance = 1e-14;
+
         private readonly double[,] values;
 
-        private int RowCount { get; }
-        private int ColumnCount { get; }
+        public int RowCount { get; }
+        public int ColumnCount { get; }
 
         public double this[int row, int column]
         {
@@ -36,8 +34,16 @@ namespace kcsj.Services
         // 从二维数组初始化矩阵
         public MatrixOperations(double[,] source)
         {
+            ArgumentNullException.ThrowIfNull(source);
+
             RowCount = source.GetLength(0);
             ColumnCount = source.GetLength(1);
+
+            if (RowCount <= 0 || ColumnCount <= 0)
+            {
+                throw new ArgumentException("矩阵行列数必须大于 0。");
+            }
+
             values = new double[RowCount, ColumnCount];
 
             for (int i = 0; i < RowCount; i++)
@@ -55,6 +61,7 @@ namespace kcsj.Services
             {
                 throw new ArgumentException("矩阵维度不匹配，无法相加。");
             }
+
             MatrixOperations result = new MatrixOperations(RowCount, ColumnCount);
             for (int i = 0; i < RowCount; i++)
             {
@@ -66,12 +73,13 @@ namespace kcsj.Services
             return result;
         }
 
-        public MatrixOperations Sub (MatrixOperations other)
+        public MatrixOperations Sub(MatrixOperations other)
         {
             if (RowCount != other.RowCount || ColumnCount != other.ColumnCount)
             {
                 throw new ArgumentException("矩阵维度不匹配，无法相减。");
             }
+
             MatrixOperations result = new MatrixOperations(RowCount, ColumnCount);
             for (int i = 0; i < RowCount; i++)
             {
@@ -81,7 +89,6 @@ namespace kcsj.Services
                 }
             }
             return result;
-
         }
 
         public MatrixOperations Multiply(MatrixOperations other)
@@ -90,6 +97,7 @@ namespace kcsj.Services
             {
                 throw new ArgumentException("矩阵维度不匹配，无法相乘。");
             }
+
             MatrixOperations result = new MatrixOperations(RowCount, other.ColumnCount);
             for (int i = 0; i < RowCount; i++)
             {
@@ -119,69 +127,132 @@ namespace kcsj.Services
             return result;
         }
 
+        public double InfinityNorm()
+        {
+            double maxRowSum = 0;
+
+            for (int i = 0; i < RowCount; i++)
+            {
+                double rowSum = 0;
+                for (int j = 0; j < ColumnCount; j++)
+                {
+                    if (!double.IsFinite(values[i, j]))
+                    {
+                        throw new InvalidOperationException("矩阵包含非有限数值。");
+                    }
+
+                    rowSum += Math.Abs(values[i, j]);
+                }
+
+                maxRowSum = Math.Max(maxRowSum, rowSum);
+            }
+
+            return maxRowSum;
+        }
+
         public MatrixOperations Inverse()
         {
             if (RowCount != ColumnCount)
             {
                 throw new ArgumentException("只有方阵才有逆矩阵。");
             }
+
             int n = RowCount;
-            MatrixOperations augmented = new MatrixOperations(n, 2 * n);
-            // 构造增广矩阵 [A | I]
+            double[,] augmented = new double[n, 2 * n];
+            double[] rowScales = new double[n];
+            double maxAbs = 0;
+
             for (int i = 0; i < n; i++)
             {
+                double rowScale = 0;
                 for (int j = 0; j < n; j++)
                 {
-                    augmented[i, j] = this[i, j];
+                    double value = values[i, j];
+                    if (!double.IsFinite(value))
+                    {
+                        throw new InvalidOperationException("矩阵包含非有限数值，无法求逆。");
+                    }
+
+                    augmented[i, j] = value;
+                    rowScale = Math.Max(rowScale, Math.Abs(value));
+                    maxAbs = Math.Max(maxAbs, Math.Abs(value));
                 }
-                augmented[i, n + i] = 1; // 添加单位矩阵部分
+
+                rowScales[i] = rowScale;
+                augmented[i, n + i] = 1;
             }
-            // 使用高斯消元法将左侧变为单位矩阵
+
+            if (maxAbs == 0)
+            {
+                throw new InvalidOperationException("矩阵不可逆。");
+            }
+
+            double tolerance = SingularTolerance * maxAbs;
+
+            // 带行尺度化的列主元高斯-若尔当消元
             for (int i = 0; i < n; i++)
             {
-                // 寻找主元素
-                int pivotRow = i;
-                for (int row = i + 1; row < n; row++)
+                int pivotRow = -1;
+                double bestRatio = 0;
+
+                for (int row = i; row < n; row++)
                 {
-                    if (Math.Abs(augmented[row, i]) > Math.Abs(augmented[pivotRow, i]))
+                    if (rowScales[row] == 0)
                     {
+                        continue;
+                    }
+
+                    double ratio = Math.Abs(augmented[row, i]) / rowScales[row];
+                    if (ratio > bestRatio)
+                    {
+                        bestRatio = ratio;
                         pivotRow = row;
                     }
                 }
-                if (Math.Abs(augmented[pivotRow, i]) < eps)
+
+                if (pivotRow < 0 || Math.Abs(augmented[pivotRow, i]) <= tolerance)
                 {
-                    throw new InvalidOperationException("矩阵不可逆。");
+                    throw new InvalidOperationException("矩阵不可逆或接近奇异。");
                 }
-                // 交换行
+
                 if (pivotRow != i)
                 {
                     for (int col = 0; col < 2 * n; col++)
                     {
-                        double temp = augmented[i, col];
-                        augmented[i, col] = augmented[pivotRow, col];
-                        augmented[pivotRow, col] = temp;
+                        (augmented[i, col], augmented[pivotRow, col]) =
+                            (augmented[pivotRow, col], augmented[i, col]);
                     }
+
+                    (rowScales[i], rowScales[pivotRow]) = (rowScales[pivotRow], rowScales[i]);
                 }
-                // 将主元素归一化
+
                 double pivotValue = augmented[i, i];
                 for (int col = 0; col < 2 * n; col++)
                 {
                     augmented[i, col] /= pivotValue;
                 }
-                // 消去其他行的当前列
+
                 for (int row = 0; row < n; row++)
                 {
-                    if (row != i)
+                    if (row == i)
                     {
-                        double factor = augmented[row, i];
-                        for (int col = 0; col < 2 * n; col++)
-                        {
-                            augmented[row, col] -= factor * augmented[i, col];
-                        }
+                        continue;
+                    }
+
+                    double factor = augmented[row, i];
+                    if (factor == 0)
+                    {
+                        continue;
+                    }
+
+                    augmented[row, i] = 0;
+                    for (int col = i + 1; col < 2 * n; col++)
+                    {
+                        augmented[row, col] -= factor * augmented[i, col];
                     }
                 }
             }
-            // 提取右侧的逆矩阵
+
             MatrixOperations inverse = new MatrixOperations(n, n);
             for (int i = 0; i < n; i++)
             {
@@ -193,5 +264,181 @@ namespace kcsj.Services
             return inverse;
         }
 
+        /// <summary>
+        /// 使用列尺度化 Cholesky 分解求解对称正定方程 A x = rhs。
+        /// </summary>
+        public MatrixOperations SolveSymmetricPositiveDefinite(MatrixOperations rhs)
+        {
+            if (rhs.RowCount != RowCount)
+            {
+                throw new ArgumentException("矩阵行数不匹配，无法求解。");
+            }
+
+            (double[,] lower, double[] scales) = FactorSymmetricPositiveDefinite();
+            int n = RowCount;
+            int columnCount = rhs.ColumnCount;
+            MatrixOperations result = new MatrixOperations(n, columnCount);
+            double[] y = new double[n];
+            double[] x = new double[n];
+
+            for (int column = 0; column < columnCount; column++)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    double value = rhs[i, column] / scales[i];
+                    for (int k = 0; k < i; k++)
+                    {
+                        value -= lower[i, k] * y[k];
+                    }
+
+                    y[i] = value / lower[i, i];
+                }
+
+                for (int i = n - 1; i >= 0; i--)
+                {
+                    double value = y[i];
+                    for (int k = i + 1; k < n; k++)
+                    {
+                        value -= lower[k, i] * x[k];
+                    }
+
+                    x[i] = value / lower[i, i];
+                }
+
+                for (int i = 0; i < n; i++)
+                {
+                    result[i, column] = x[i] / scales[i];
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 使用列尺度化 Cholesky 分解求对称正定矩阵的逆。
+        /// </summary>
+        public MatrixOperations InverseSymmetricPositiveDefinite()
+        {
+            (double[,] lower, double[] scales) = FactorSymmetricPositiveDefinite();
+            int n = RowCount;
+
+            // 计算下三角矩阵 L 的逆
+            double[,] lowerInverse = new double[n, n];
+            for (int i = 0; i < n; i++)
+            {
+                lowerInverse[i, i] = 1.0 / lower[i, i];
+
+                for (int j = 0; j < i; j++)
+                {
+                    double sum = 0;
+                    for (int k = j; k < i; k++)
+                    {
+                        sum += lower[i, k] * lowerInverse[k, j];
+                    }
+
+                    lowerInverse[i, j] = -sum / lower[i, i];
+                }
+            }
+
+            // B^-1 = (L L^T)^-1 = L^-T L^-1，再还原列尺度
+            MatrixOperations inverse = new MatrixOperations(n, n);
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < n; j++)
+                {
+                    double sum = 0;
+                    int start = Math.Max(i, j);
+                    for (int k = start; k < n; k++)
+                    {
+                        sum += lowerInverse[k, i] * lowerInverse[k, j];
+                    }
+
+                    inverse[i, j] = sum / (scales[i] * scales[j]);
+                }
+            }
+
+            return inverse;
+        }
+
+        private (double[,] Lower, double[] Scales) FactorSymmetricPositiveDefinite()
+        {
+            if (RowCount != ColumnCount)
+            {
+                throw new ArgumentException("只有方阵才能进行 Cholesky 分解。");
+            }
+
+            int n = RowCount;
+            double[] scales = new double[n];
+            double[,] scaled = new double[n, n];
+
+            for (int i = 0; i < n; i++)
+            {
+                double diagonal = values[i, i];
+                if (!double.IsFinite(diagonal))
+                {
+                    throw new InvalidOperationException("矩阵包含非有限数值。");
+                }
+
+                if (diagonal <= 0)
+                {
+                    throw new InvalidOperationException("法方程矩阵不是正定矩阵，水准网可能存在秩亏或观测不足。");
+                }
+
+                scales[i] = Math.Sqrt(diagonal);
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < n; j++)
+                {
+                    double value = values[i, j];
+                    double transposeValue = values[j, i];
+
+                    if (!double.IsFinite(value) || !double.IsFinite(transposeValue))
+                    {
+                        throw new InvalidOperationException("矩阵包含非有限数值。");
+                    }
+
+                    double tolerance = SingularTolerance * Math.Max(1.0, Math.Max(Math.Abs(value), Math.Abs(transposeValue)));
+                    if (Math.Abs(value - transposeValue) > tolerance)
+                    {
+                        throw new InvalidOperationException("法方程矩阵不对称。");
+                    }
+
+                    scaled[i, j] = 0.5 * (value + transposeValue) / (scales[i] * scales[j]);
+                }
+            }
+
+            double[,] lower = new double[n, n];
+
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j <= i; j++)
+                {
+                    double sum = scaled[i, j];
+                    for (int k = 0; k < j; k++)
+                    {
+                        sum -= lower[i, k] * lower[j, k];
+                    }
+
+                    if (i == j)
+                    {
+                        if (!double.IsFinite(sum) || sum <= CholeskyPivotTolerance)
+                        {
+                            throw new InvalidOperationException(
+                                "法方程矩阵奇异或接近奇异，水准网可能存在秩亏或观测条件不足。");
+                        }
+
+                        lower[i, i] = Math.Sqrt(sum);
+                    }
+                    else
+                    {
+                        lower[i, j] = sum / lower[j, j];
+                    }
+                }
+            }
+
+            return (lower, scales);
+        }
     }
 }

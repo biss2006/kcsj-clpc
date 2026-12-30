@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <Compile Remove="Forms\**\*.cs" />
+    <Compile Remove="tests\**\*.cs" />
     <EmbeddedResource Remove="Forms\**\*.resx" />
   </ItemGroup>
 
