@@ -299,7 +299,7 @@ BM1 P1 1.2345 2.5</value>
   <data name="Dialog_AboutMessage" xml:space="preserve">
     <value>水准测量间接平差程序
 使用 Avalonia 构建，支持 Windows、macOS 和 Linux。
-运行时：.NET 8</value>
+运行时：.NET 11</value>
   </data>
   <data name="Error_KnownPointsEmptyForSave" xml:space="preserve">
     <value>已知点数据为空，不能保存数据。</value>

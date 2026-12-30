@@ -1,6 +1,6 @@
 # 水准网平差程序
 
-基于 .NET 8 与 Avalonia 12 的跨平台桌面应用，可在 Windows、macOS 和 Linux 上运行。
+基于 .NET 11 与 Avalonia 12 的跨平台桌面应用，可在 Windows、macOS 和 Linux 上运行。
 
 ## 运行
 
@@ -36,7 +36,7 @@ dotnet test tests/kcsj.Tests/kcsj.Tests.csproj
 
 ## 发布
 
-以下命令生成依赖目标计算机 .NET 8 运行时的发布包：
+以下命令生成依赖目标计算机 .NET 11 运行时的发布包：
 
 ```powershell
 dotnet publish kcsj.csproj -c Release -r win-x64 --self-contained false

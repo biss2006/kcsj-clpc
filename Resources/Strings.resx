@@ -299,7 +299,7 @@ BM1 P1 1.2345 2.5</value>
   <data name="Dialog_AboutMessage" xml:space="preserve">
     <value>Leveling Network Indirect Adjustment Program
 Built with Avalonia; supports Windows, macOS, and Linux.
-Runtime: .NET 8</value>
+Runtime: .NET 11</value>
   </data>
   <data name="Error_KnownPointsEmptyForSave" xml:space="preserve">
     <value>Known point data is empty; data cannot be saved.</value>
