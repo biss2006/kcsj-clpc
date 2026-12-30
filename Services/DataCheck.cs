@@ -44,9 +44,11 @@ namespace kcsj.Services
     {
         public static DataCheckResult Check(
             List<KnownPoint> knownPoints,
-            List<Observation> observations)
+            List<Observation> observations,
+            AdjustmentOptions? options = null)
         {
             var result = new DataCheckResult();
+            options ??= new AdjustmentOptions();
 
             if (knownPoints == null || knownPoints.Count == 0)
             {
@@ -73,10 +75,46 @@ namespace kcsj.Services
 
             CheckKnownPoints(knownPoints!, result);
             CheckObservations(observations!, result);
+            CheckWeightModel(observations!, options, result);
             CheckNetwork(knownPoints!, observations!, result);
             CheckRedundancy(knownPoints!, observations!, result);
 
             return result;
+        }
+
+        private static void CheckWeightModel(
+            List<Observation> observations,
+            AdjustmentOptions options,
+            DataCheckResult result)
+        {
+            if (!Enum.IsDefined(options.WeightModel))
+            {
+                result.Errors.Add("不支持的定权模型。");
+                return;
+            }
+
+            if (options.WeightModel == WeightModel.StationCount)
+            {
+                for (int i = 0; i < observations.Count; i++)
+                {
+                    if (observations[i].StationCount is null)
+                    {
+                        result.Errors.Add(
+                            $"第 {i + 1} 条观测缺少测站数，无法按测站数定权。");
+                    }
+                }
+            }
+            else if (options.WeightModel == WeightModel.CustomWeight)
+            {
+                for (int i = 0; i < observations.Count; i++)
+                {
+                    if (observations[i].CustomWeight is null)
+                    {
+                        result.Errors.Add(
+                            $"第 {i + 1} 条观测缺少自定义权，无法按自定义权定权。");
+                    }
+                }
+            }
         }
 
         private static void CheckKnownPoints(

@@ -48,7 +48,10 @@ public partial class MainWindow : Window
 
     private async void CheckData_Click(object? sender, RoutedEventArgs e)
     {
-        DataCheckResult result = DataCheck.Check(DataStore.KnownPoints, DataStore.Observations);
+        DataCheckResult result = DataCheck.Check(
+            DataStore.KnownPoints,
+            DataStore.Observations,
+            BuildAdjustmentOptions());
         LogService.AddLog(result.ToLogText());
 
         string message = result.IsValid
