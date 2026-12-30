@@ -49,10 +49,12 @@ jobs:
             os: ubuntu-latest
           - rid: linux-arm64
             os: ubuntu-latest
+          # .NET 可从 Linux 交叉发布 macOS 自包含单文件包，
+          # 避免依赖容量受限的 macOS arm64 GitHub Hosted Runner。
           - rid: osx-x64
-            os: macos-latest
+            os: ubuntu-latest
           - rid: osx-arm64
-            os: macos-latest
+            os: ubuntu-latest
 
     steps:
       - name: Check out source
