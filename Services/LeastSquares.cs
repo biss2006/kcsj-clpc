@@ -275,6 +275,35 @@ namespace kcsj.Services
                 result.AdjustedElevations[pointName] = elevation;
             }
 
+            result.UnknownPointNames.AddRange(unknownNames);
+            double[,] cofactorMatrix = new double[unknownCount, unknownCount];
+            for (int row = 0; row < unknownCount; row++)
+            {
+                for (int column = 0; column < unknownCount; column++)
+                {
+                    cofactorMatrix[row, column] = Qxx[row, column];
+                }
+            }
+
+            result.CofactorMatrix = cofactorMatrix;
+            if (!double.IsNaN(sigma0))
+            {
+                double[,] covarianceMatrix = new double[unknownCount, unknownCount];
+                double sigmaSquared = sigma0 * sigma0;
+                for (int row = 0; row < unknownCount; row++)
+                {
+                    for (int column = 0; column < unknownCount; column++)
+                    {
+                        covarianceMatrix[row, column] = sigmaSquared * Qxx[row, column];
+                    }
+                }
+
+                result.CovarianceMatrix = covarianceMatrix;
+            }
+
+            string? weakestPoint = null;
+            double weakestPointError = double.NaN;
+
             for (int i = 0; i < unknownCount; i++)
             {
                 string pointName = unknownNames[i];
@@ -284,12 +313,24 @@ namespace kcsj.Services
                     Math.Abs(Qxx[i, i]),
                     $"未知点 {pointName} 的协因数出现明显负值，法方程可能存在数值不稳定。");
 
-                result.UnknownElevations[pointName] = elevation;
-                result.AdjustedElevations[pointName] = elevation;
-                result.UnknownElevationErrors[pointName] = double.IsNaN(sigma0)
+                double pointError = double.IsNaN(sigma0)
                     ? double.NaN
                     : sigma0 * Math.Sqrt(pointCofactor);
+
+                result.UnknownElevations[pointName] = elevation;
+                result.AdjustedElevations[pointName] = elevation;
+                result.UnknownElevationErrors[pointName] = pointError;
+
+                if (double.IsFinite(pointError) &&
+                    (double.IsNaN(weakestPointError) || pointError > weakestPointError))
+                {
+                    weakestPoint = pointName;
+                    weakestPointError = pointError;
+                }
             }
+
+            result.WeakestPoint = weakestPoint;
+            result.WeakestPointError = weakestPointError;
 
             for (int i = 0; i < observationCount; i++)
             {
@@ -349,6 +390,12 @@ namespace kcsj.Services
             LogService.AddLog($"未知点数：{unknownCount}");
             LogService.AddLog($"多余观测数：{redundancy}");
             LogService.AddLog($"法方程条件数估计：{conditionNumber:E3}");
+
+            if (weakestPoint is not null)
+            {
+                LogService.AddLog(
+                    $"最弱点：{weakestPoint}，高程中误差 = ±{weakestPointError:F4} m");
+            }
 
             if (double.IsNaN(sigma0))
             {

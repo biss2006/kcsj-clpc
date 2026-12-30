@@ -15,6 +15,11 @@ namespace kcsj.Services
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
             builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
+            if (result.WeakestPoint is not null)
+            {
+                builder.AppendLine(
+                    $"最弱点：{result.WeakestPoint}（中误差 ±{FormatValue(result.WeakestPointError, 4)} m）");
+            }
             builder.AppendLine();
 
             builder.AppendLine("一、未知点高程平差值");
@@ -116,6 +121,11 @@ namespace kcsj.Services
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
             builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
+            if (result.WeakestPoint is not null)
+            {
+                builder.AppendLine(
+                    $"最弱点：{result.WeakestPoint}（中误差 ±{FormatValue(result.WeakestPointError, 4)} m）");
+            }
             builder.AppendLine();
 
             builder.AppendLine("二、已知点数据");

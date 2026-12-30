@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace kcsj.Models
 {
@@ -25,6 +27,84 @@ namespace kcsj.Models
         public List<LoopClosureResult> LoopClosures { get; } = new();
 
         public List<KnownPointClosureResult> KnownPointClosures { get; } = new();
+
+        /// <summary>未知点顺序，与协因数阵/协方差阵行列顺序一致。</summary>
+        public List<string> UnknownPointNames { get; } = new();
+
+        /// <summary>未知点高程协因数阵 Qxx。</summary>
+        public double[,]? CofactorMatrix { get; set; }
+
+        /// <summary>未知点高程协方差阵，单位 m²；无法评定精度时为 null。</summary>
+        public double[,]? CovarianceMatrix { get; set; }
+
+        public string? WeakestPoint { get; set; }
+
+        public double WeakestPointError { get; set; } = double.NaN;
+
+        /// <summary>
+        /// 计算任意两点的相对高程中误差，已知点视为无误差。
+        /// </summary>
+        public double GetRelativeElevationError(string pointA, string pointB)
+        {
+            if (string.IsNullOrWhiteSpace(pointA) || string.IsNullOrWhiteSpace(pointB))
+            {
+                throw new ArgumentException("点名不能为空。");
+            }
+
+            string a = pointA.Trim();
+            string b = pointB.Trim();
+            if (!AdjustedElevations.ContainsKey(a) &&
+                !AdjustedElevations.Keys.Any(name => string.Equals(name, a, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ArgumentException($"点 {a} 不存在。");
+            }
+
+            if (!AdjustedElevations.ContainsKey(b) &&
+                !AdjustedElevations.Keys.Any(name => string.Equals(name, b, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ArgumentException($"点 {b} 不存在。");
+            }
+
+            int indexA = UnknownPointNames.FindIndex(
+                name => string.Equals(name, a, StringComparison.OrdinalIgnoreCase));
+            int indexB = UnknownPointNames.FindIndex(
+                name => string.Equals(name, b, StringComparison.OrdinalIgnoreCase));
+
+            if (indexA < 0 && indexB < 0)
+            {
+                return 0.0;
+            }
+
+            if (double.IsNaN(Sigma0) || CofactorMatrix is null)
+            {
+                throw new InvalidOperationException("无法计算相对中误差，可能没有多余观测。");
+            }
+
+            double cofactor;
+            if (indexA >= 0 && indexB >= 0)
+            {
+                cofactor = CofactorMatrix[indexA, indexA] +
+                           CofactorMatrix[indexB, indexB] -
+                           2.0 * CofactorMatrix[indexA, indexB];
+            }
+            else
+            {
+                int index = indexA >= 0 ? indexA : indexB;
+                cofactor = CofactorMatrix[index, index];
+            }
+
+            if (cofactor < 0 && cofactor > -1e-12)
+            {
+                cofactor = 0;
+            }
+
+            if (cofactor < 0)
+            {
+                throw new InvalidOperationException("相对协因数出现负值，协方差矩阵可能数值不稳定。");
+            }
+
+            return Sigma0 * Math.Sqrt(cofactor);
+        }
 
         /// <summary>
         /// 未知点平差高程

@@ -30,6 +30,12 @@ public class LeastSquaresTests
         Assert.Equal(0.5, result.ObservationResults[0].ResidualCofactor, 10);
         Assert.Equal(0.5, result.ObservationResults[0].RedundancyContribution, 10);
         Assert.Equal(1.0, result.ObservationResults[0].StandardizedResidual, 10);
+        Assert.Equal("P", result.WeakestPoint);
+        Assert.Equal(0.05, result.WeakestPointError, 10);
+        Assert.Equal(0.5, result.CofactorMatrix![0, 0], 10);
+        Assert.Equal(0.0025, result.CovarianceMatrix![0, 0], 10);
+        Assert.Equal(0.05, result.GetRelativeElevationError("BM1", "P"), 10);
+        Assert.Equal(0.0, result.GetRelativeElevationError("BM1", "BM2"), 10);
     }
 
     [Fact]
