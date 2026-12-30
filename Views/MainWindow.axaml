@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:kcsj.I18n"
         x:Class="kcsj.Views.MainWindow"
-        Title="水准网平差程序"
+        Title="{loc:Loc MainWindow_Title}"
         Width="980"
         Height="680"
         MinWidth="780"
@@ -9,55 +10,59 @@
         WindowStartupLocation="CenterScreen">
   <DockPanel>
     <Menu DockPanel.Dock="Top">
-      <MenuItem Header="数据管理">
-        <MenuItem Header="从文件导入" Click="OpenFileInput_Click" />
-        <MenuItem Header="手动输入" Click="OpenManualInput_Click" />
+      <MenuItem Header="{loc:Loc Menu_DataManagement}">
+        <MenuItem Header="{loc:Loc Menu_ImportFromFile}" Click="OpenFileInput_Click" />
+        <MenuItem Header="{loc:Loc Menu_ManualInput}" Click="OpenManualInput_Click" />
         <Separator />
-        <MenuItem Header="删除当前数据" Click="ClearData_Click" />
-        <MenuItem Header="数据检查" Click="CheckData_Click" />
+        <MenuItem Header="{loc:Loc Menu_ClearData}" Click="ClearData_Click" />
+        <MenuItem Header="{loc:Loc Action_CheckData}" Click="CheckData_Click" />
       </MenuItem>
-      <MenuItem Header="开始平差" Click="RunAdjustment_Click" />
-      <MenuItem Header="查看结果" Click="ShowResult_Click" />
-      <MenuItem Header="输出报告" Click="ExportReport_Click" />
-      <MenuItem Header="关于" Click="About_Click" />
+      <MenuItem Header="{loc:Loc Action_RunAdjustment}" Click="RunAdjustment_Click" />
+      <MenuItem Header="{loc:Loc Action_ShowResult}" Click="ShowResult_Click" />
+      <MenuItem Header="{loc:Loc Action_ExportReport}" Click="ExportReport_Click" />
+      <MenuItem Header="{loc:Loc Menu_Language}">
+        <MenuItem Header="{loc:Loc Language_Chinese}" Click="LanguageChinese_Click" />
+        <MenuItem Header="{loc:Loc Language_English}" Click="LanguageEnglish_Click" />
+      </MenuItem>
+      <MenuItem Header="{loc:Loc Menu_About}" Click="About_Click" />
     </Menu>
 
     <Border DockPanel.Dock="Bottom"
             Padding="12,7"
             Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
-      <TextBlock x:Name="DataStatusText" Text="当前未加载数据" />
+      <TextBlock x:Name="DataStatusText" Text="{loc:Loc MainWindow_StatusNoData}" />
     </Border>
 
     <Grid Margin="28" ColumnDefinitions="220,24,*" RowDefinitions="Auto,*">
       <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,24">
-        <TextBlock Text="水准网平差程序" FontSize="28" FontWeight="SemiBold" />
+        <TextBlock Text="{loc:Loc MainWindow_Title}" FontSize="28" FontWeight="SemiBold" />
         <TextBlock Margin="0,6,0,0"
-                   Text="基于 Avalonia 的跨平台水准测量间接平差工具"
+                   Text="{loc:Loc MainWindow_Subtitle}"
                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
       </StackPanel>
 
       <StackPanel Grid.Row="1" Grid.Column="0" Spacing="12">
-        <Button Height="52" Content="数据输入" Click="OpenDataInput_Click" />
-        <Button Height="52" Content="数据检查" Click="CheckData_Click" />
-        <Button Height="52" Content="开始平差" Click="RunAdjustment_Click" />
-        <Button Height="52" Content="查看结果" Click="ShowResult_Click" />
-        <Button Height="52" Content="输出报告" Click="ExportReport_Click" />
+        <Button Height="52" Content="{loc:Loc Action_DataInput}" Click="OpenDataInput_Click" />
+        <Button Height="52" Content="{loc:Loc Action_CheckData}" Click="CheckData_Click" />
+        <Button Height="52" Content="{loc:Loc Action_RunAdjustment}" Click="RunAdjustment_Click" />
+        <Button Height="52" Content="{loc:Loc Action_ShowResult}" Click="ShowResult_Click" />
+        <Button Height="52" Content="{loc:Loc Action_ExportReport}" Click="ExportReport_Click" />
         <TextBlock Margin="0,8,0,-6"
-                   Text="定权方式"
+                   Text="{loc:Loc Label_WeightModel}"
                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
         <ComboBox x:Name="WeightModelComboBox" SelectedIndex="0" HorizontalAlignment="Stretch">
-          <ComboBoxItem Content="按距离 (1/S)" />
-          <ComboBoxItem Content="按测站数 (1/N)" />
-          <ComboBoxItem Content="等权 (1)" />
-          <ComboBoxItem Content="自定义权" />
+          <ComboBoxItem Content="{loc:Loc WeightModel_Option_Distance}" />
+          <ComboBoxItem Content="{loc:Loc WeightModel_Option_StationCount}" />
+          <ComboBoxItem Content="{loc:Loc WeightModel_Option_UnitWeight}" />
+          <ComboBoxItem Content="{loc:Loc WeightModel_Option_CustomWeight}" />
         </ComboBox>
         <TextBlock Margin="0,4,0,-6"
-                   Text="抗差估计"
+                   Text="{loc:Loc Label_RobustEstimation}"
                    Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
         <ComboBox x:Name="RobustMethodComboBox" SelectedIndex="0" HorizontalAlignment="Stretch">
-          <ComboBoxItem Content="不启用" />
-          <ComboBoxItem Content="Huber" />
-          <ComboBoxItem Content="Tukey" />
+          <ComboBoxItem Content="{loc:Loc Robust_Option_None}" />
+          <ComboBoxItem Content="{loc:Loc Robust_Option_Huber}" />
+          <ComboBoxItem Content="{loc:Loc Robust_Option_Tukey}" />
         </ComboBox>
       </StackPanel>
 
@@ -69,8 +74,8 @@
               CornerRadius="8">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-            <TextBlock Text="运行日志" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="清除日志" Click="ClearLog_Click" />
+            <TextBlock Text="{loc:Loc MainWindow_RunLog}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{loc:Loc Action_ClearLog}" Click="ClearLog_Click" />
           </Grid>
           <TextBox x:Name="LogTextBox"
                    Grid.Row="1"

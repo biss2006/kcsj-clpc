@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:kcsj.I18n"
         x:Class="kcsj.Views.DataInputWindow"
-        Title="数据输入"
+        Title="{loc:Loc DataInput_Title}"
         Width="900"
         Height="700"
         MinWidth="720"
@@ -12,33 +13,33 @@
       <TextBlock x:Name="InputStatusText"
                  VerticalAlignment="Center"
                  Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                 Text="请选择文件或切换到手动输入。" />
-      <Button Grid.Column="1" MinWidth="92" Content="关闭" Click="Cancel_Click" />
+                 Text="{loc:Loc DataInput_StatusPrompt}" />
+      <Button Grid.Column="1" MinWidth="92" Content="{loc:Loc Button_Close}" Click="Cancel_Click" />
     </Grid>
 
     <TabControl x:Name="DataTabs">
-      <TabItem Header="从文件导入">
+      <TabItem Header="{loc:Loc DataInput_TabImportFile}">
         <Grid Margin="18" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
           <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="10">
-            <TextBlock VerticalAlignment="Center" Text="已知点文件" />
-            <TextBox x:Name="KnownPathTextBox" Grid.Column="1" IsReadOnly="True" PlaceholderText="请选择 TXT 文件" />
-            <Button Grid.Column="2" Content="浏览…" Click="BrowseKnownFile_Click" />
+            <TextBlock VerticalAlignment="Center" Text="{loc:Loc DataInput_KnownFileLabel}" />
+            <TextBox x:Name="KnownPathTextBox" Grid.Column="1" IsReadOnly="True" PlaceholderText="{loc:Loc DataInput_PathPlaceholder}" />
+            <Button Grid.Column="2" Content="{loc:Loc DataInput_Browse}" Click="BrowseKnownFile_Click" />
           </Grid>
 
           <Grid Grid.Row="1" ColumnDefinitions="120,*,Auto" ColumnSpacing="10">
-            <TextBlock VerticalAlignment="Center" Text="观测数据文件" />
-            <TextBox x:Name="ObservationPathTextBox" Grid.Column="1" IsReadOnly="True" PlaceholderText="请选择 TXT 文件" />
-            <Button Grid.Column="2" Content="浏览…" Click="BrowseObservationFile_Click" />
+            <TextBlock VerticalAlignment="Center" Text="{loc:Loc DataInput_ObservationFileLabel}" />
+            <TextBox x:Name="ObservationPathTextBox" Grid.Column="1" IsReadOnly="True" PlaceholderText="{loc:Loc DataInput_PathPlaceholder}" />
+            <Button Grid.Column="2" Content="{loc:Loc DataInput_Browse}" Click="BrowseObservationFile_Click" />
           </Grid>
 
           <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10">
-            <Button MinWidth="110" Content="预览数据" Click="PreviewFiles_Click" />
-            <Button MinWidth="110" Content="导入数据" Click="ImportFiles_Click" />
+            <Button MinWidth="110" Content="{loc:Loc DataInput_PreviewData}" Click="PreviewFiles_Click" />
+            <Button MinWidth="110" Content="{loc:Loc DataInput_ImportData}" Click="ImportFiles_Click" />
           </StackPanel>
 
           <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="14">
             <Grid RowDefinitions="Auto,*">
-              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="已知点预览" />
+              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="{loc:Loc DataInput_KnownPreviewLabel}" />
               <TextBox x:Name="KnownPreviewTextBox"
                        Grid.Row="1"
                        IsReadOnly="True"
@@ -49,7 +50,7 @@
                        FontFamily="fonts:Inter#Inter" />
             </Grid>
             <Grid Grid.Column="1" RowDefinitions="Auto,*">
-              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="观测数据预览" />
+              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="{loc:Loc DataInput_ObservationPreviewLabel}" />
               <TextBox x:Name="ObservationPreviewTextBox"
                        Grid.Row="1"
                        IsReadOnly="True"
@@ -63,43 +64,43 @@
         </Grid>
       </TabItem>
 
-      <TabItem Header="手动输入">
+      <TabItem Header="{loc:Loc DataInput_TabManualInput}">
         <Grid Margin="18" RowDefinitions="Auto,*,Auto" RowSpacing="14">
           <Border Padding="12"
                   Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
                   CornerRadius="6">
             <TextBlock TextWrapping="Wrap"
-                       Text="每行一条数据，可使用空格、Tab 或逗号分隔；空行以及以 # 或 // 开头的行会被忽略。" />
+                       Text="{loc:Loc DataInput_ManualHint}" />
           </Border>
 
           <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="14">
             <Grid RowDefinitions="Auto,*">
-              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="已知点（点名 高程）" />
+              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="{loc:Loc DataInput_ManualKnownLabel}" />
               <TextBox x:Name="ManualKnownTextBox"
                        Grid.Row="1"
                        AcceptsReturn="True"
                        TextWrapping="NoWrap"
                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                       PlaceholderText="例如：&#10;BM1 100.0000"
+                       PlaceholderText="{loc:Loc DataInput_ManualKnownPlaceholder}"
                        FontFamily="fonts:Inter#Inter" />
             </Grid>
             <Grid Grid.Column="1" RowDefinitions="Auto,*">
-              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="观测数据（起点 终点 高差 距离(km) [测站数] [权]）" />
+              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="{loc:Loc DataInput_ManualObservationLabel}" />
               <TextBox x:Name="ManualObservationTextBox"
                        Grid.Row="1"
                        AcceptsReturn="True"
                        TextWrapping="NoWrap"
                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                       PlaceholderText="例如：&#10;BM1 P1 1.2345 2.5"
+                       PlaceholderText="{loc:Loc DataInput_ManualObservationPlaceholder}"
                        FontFamily="fonts:Inter#Inter" />
             </Grid>
           </Grid>
 
           <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10">
-            <Button MinWidth="110" Content="检查并预览" Click="PreviewManual_Click" />
-            <Button MinWidth="110" Content="保存数据" Click="SaveManual_Click" />
+            <Button MinWidth="110" Content="{loc:Loc DataInput_CheckAndPreview}" Click="PreviewManual_Click" />
+            <Button MinWidth="110" Content="{loc:Loc DataInput_SaveData}" Click="SaveManual_Click" />
           </StackPanel>
         </Grid>
       </TabItem>

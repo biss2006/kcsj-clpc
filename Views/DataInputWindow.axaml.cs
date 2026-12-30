@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
+using kcsj.I18n;
 using kcsj.Models;
 using kcsj.Services;
 
@@ -9,7 +10,8 @@ namespace kcsj.Views;
 
 public partial class DataInputWindow : Window
 {
-    private static readonly FilePickerFileType TextFileType = new("文本文件")
+    private static FilePickerFileType CreateTextFileType() => new(
+        Localization.Get("DataInput_TextFileType"))
     {
         Patterns = ["*.txt"],
         MimeTypes = ["text/plain"]
@@ -40,7 +42,7 @@ public partial class DataInputWindow : Window
 
     private async void BrowseKnownFile_Click(object? sender, RoutedEventArgs e)
     {
-        string? path = await PickTextFileAsync("选择已知点高程文件");
+        string? path = await PickTextFileAsync(Localization.Get("DataInput_PickKnownFileTitle"));
         if (path is not null)
         {
             KnownPathControl.Text = path;
@@ -50,7 +52,7 @@ public partial class DataInputWindow : Window
 
     private async void BrowseObservationFile_Click(object? sender, RoutedEventArgs e)
     {
-        string? path = await PickTextFileAsync("选择观测数据文件");
+        string? path = await PickTextFileAsync(Localization.Get("DataInput_PickObservationFileTitle"));
         if (path is not null)
         {
             ObservationPathControl.Text = path;
@@ -65,7 +67,7 @@ public partial class DataInputWindow : Window
             {
                 Title = title,
                 AllowMultiple = false,
-                FileTypeFilter = [TextFileType, FilePickerFileTypes.All]
+                FileTypeFilter = [CreateTextFileType(), FilePickerFileTypes.All]
             });
 
         return files.FirstOrDefault()?.Path.LocalPath;
@@ -77,14 +79,20 @@ public partial class DataInputWindow : Window
         {
             LoadFileData();
             ShowFilePreview();
-            StatusControl.Text = $"预览完成：{_fileKnownPoints.Count} 个已知点，{_fileObservations.Count} 条观测。";
-            LogService.AddLog("文件数据预览成功。");
+            StatusControl.Text = Localization.Format(
+                "DataInput_PreviewComplete",
+                _fileKnownPoints.Count,
+                _fileObservations.Count);
+            LogService.AddLog(Localization.Get("Log_FilePreviewSuccess"));
         }
         catch (Exception exception)
         {
             ClearFilePreview();
-            LogService.AddLog("数据预览失败：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "数据预览失败", exception.Message);
+            LogService.AddLog(Localization.Format("Log_DataPreviewFailed", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("Dialog_DataPreviewFailedTitle"),
+                exception.Message);
         }
     }
 
@@ -93,14 +101,20 @@ public partial class DataInputWindow : Window
         try
         {
             LoadFileData();
-            DataStore.SetData(_fileKnownPoints, _fileObservations, "文件导入");
-            LogService.AddLog("文件数据导入成功。");
+            DataStore.SetData(
+                _fileKnownPoints,
+                _fileObservations,
+                "DataSource_FileImport");
+            LogService.AddLog(Localization.Get("Log_FileImportSuccess"));
             Close(true);
         }
         catch (Exception exception)
         {
-            LogService.AddLog("导入失败：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "导入失败", exception.Message);
+            LogService.AddLog(Localization.Format("Log_ImportFailed", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("Dialog_ImportFailedTitle"),
+                exception.Message);
         }
     }
 
@@ -109,17 +123,23 @@ public partial class DataInputWindow : Window
         try
         {
             (List<KnownPoint> knownPoints, List<Observation> observations) = ParseManualData();
-            StatusControl.Text = $"手动输入检查通过：{knownPoints.Count} 个已知点，{observations.Count} 条观测。";
+            StatusControl.Text = Localization.Format(
+                "DataInput_ManualCheckPassed",
+                knownPoints.Count,
+                observations.Count);
             await DialogWindow.ShowMessageAsync(
                 this,
-                "手动输入预览",
+                Localization.Get("DataInput_ManualPreviewTitle"),
                 InputParser.BuildKnownPointsPreview(knownPoints) + "\n" +
                 InputParser.BuildObservationsPreview(observations));
         }
         catch (Exception exception)
         {
-            LogService.AddLog("手动输入检查失败：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "输入错误", exception.Message);
+            LogService.AddLog(Localization.Format("Log_ManualCheckFailed", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("DataInput_InputErrorTitle"),
+                exception.Message);
         }
     }
 
@@ -128,14 +148,20 @@ public partial class DataInputWindow : Window
         try
         {
             (List<KnownPoint> knownPoints, List<Observation> observations) = ParseManualData();
-            DataStore.SetData(knownPoints, observations, "手动输入");
-            LogService.AddLog("手动输入数据已保存。");
+            DataStore.SetData(
+                knownPoints,
+                observations,
+                "DataSource_ManualInput");
+            LogService.AddLog(Localization.Get("Log_ManualDataSaved"));
             Close(true);
         }
         catch (Exception exception)
         {
-            LogService.AddLog("手动输入数据时发生错误：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "输入错误", exception.Message);
+            LogService.AddLog(Localization.Format("Log_ManualSaveError", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("DataInput_InputErrorTitle"),
+                exception.Message);
         }
     }
 
@@ -146,12 +172,14 @@ public partial class DataInputWindow : Window
 
         if (string.IsNullOrWhiteSpace(knownPath))
         {
-            throw new InvalidOperationException("请先选择已知点高程文件。");
+            throw new InvalidOperationException(
+                Localization.Get("DataInput_SelectKnownFileFirst"));
         }
 
         if (string.IsNullOrWhiteSpace(observationPath))
         {
-            throw new InvalidOperationException("请先选择观测数据文件。");
+            throw new InvalidOperationException(
+                Localization.Get("DataInput_SelectObservationFileFirst"));
         }
 
         _fileKnownPoints = InputParser.ReadKnownPointsFile(knownPath);

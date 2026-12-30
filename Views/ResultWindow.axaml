@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:kcsj.I18n"
         x:Class="kcsj.Views.ResultWindow"
-        Title="平差结果"
+        Title="{loc:Loc ResultWindow_Title}"
         Width="860"
         Height="600"
         MinWidth="680"
@@ -18,7 +19,7 @@
     <Button Grid.Row="1"
             HorizontalAlignment="Right"
             MinWidth="92"
-            Content="关闭"
+            Content="{loc:Loc Button_Close}"
             Click="Close_Click" />
   </Grid>
 </Window>

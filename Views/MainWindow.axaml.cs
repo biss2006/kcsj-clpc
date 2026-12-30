@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using kcsj.I18n;
 using kcsj.Models;
 using kcsj.Services;
 
@@ -22,7 +23,7 @@ public partial class MainWindow : Window
         AvaloniaXamlLoader.Load(this);
         LogService.OnLog += ShowLog;
         Closed += (_, _) => LogService.OnLog -= ShowLog;
-        LogService.AddLog("程序启动成功。当前界面框架：Avalonia。");
+        LogService.AddLog(Localization.Get("Log_AppStarted"));
         UpdateDataStatus();
     }
 
@@ -46,6 +47,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void LanguageChinese_Click(object? sender, RoutedEventArgs e) =>
+        SwitchLanguage("zh-CN");
+
+    private void LanguageEnglish_Click(object? sender, RoutedEventArgs e) =>
+        SwitchLanguage("en");
+
+    private void SwitchLanguage(string cultureName)
+    {
+        Localization.SetLanguage(cultureName);
+        UpdateDataStatus();
+    }
+
     private async void CheckData_Click(object? sender, RoutedEventArgs e)
     {
         DataCheckResult result = DataCheck.Check(
@@ -55,9 +68,12 @@ public partial class MainWindow : Window
         LogService.AddLog(result.ToLogText());
 
         string message = result.IsValid
-            ? "数据检查通过，可以进行平差计算。"
-            : "数据检查未通过，请查看日志信息。";
-        await DialogWindow.ShowMessageAsync(this, "数据检查", message);
+            ? Localization.Get("DataCheck_PassedDialog")
+            : Localization.Get("DataCheck_FailedDialog");
+        await DialogWindow.ShowMessageAsync(
+            this,
+            Localization.Get("Action_CheckData"),
+            message);
     }
 
     private async void RunAdjustment_Click(object? sender, RoutedEventArgs e) =>
@@ -69,7 +85,10 @@ public partial class MainWindow : Window
         {
             if (!DataStore.HasData)
             {
-                await DialogWindow.ShowMessageAsync(this, "开始平差", "请先导入或输入已知点和观测数据。");
+                await DialogWindow.ShowMessageAsync(
+                    this,
+                    Localization.Get("Action_RunAdjustment"),
+                    Localization.Get("MainWindow_NoDataPrompt"));
                 return false;
             }
 
@@ -81,26 +100,39 @@ public partial class MainWindow : Window
             foreach ((string pointName, double elevation) in _lastResult.UnknownElevations)
             {
                 double error = _lastResult.UnknownElevationErrors[pointName];
-                LogService.AddLog(
-                    $"{pointName} 平差高程 = {elevation:F4} m，中误差 = ±{FormatValue(error, 4)} m");
+                LogService.AddLog(Localization.Format(
+                    "Log_PointAdjusted",
+                    pointName,
+                    elevation,
+                    FormatValue(error, 4)));
             }
 
             foreach (ObservationAdjustmentResult item in _lastResult.ObservationResults)
             {
-                LogService.AddLog(
-                    $"第{item.Index}段 {item.FromPoint}->{item.ToPoint}：" +
-                    $"v = {item.Residual:F6}，平差后高差 = {item.AdjustedHeightDiff:F6}，" +
-                    $"中误差 = ±{FormatValue(item.AdjustedHeightDiffError, 6)} m，" +
-                    $"标准化残差 = {FormatValue(item.StandardizedResidual, 3)}");
+                LogService.AddLog(Localization.Format(
+                    "Log_ObservationAdjusted",
+                    item.Index,
+                    item.FromPoint,
+                    item.ToPoint,
+                    item.Residual,
+                    item.AdjustedHeightDiff,
+                    FormatValue(item.AdjustedHeightDiffError, 6),
+                    FormatValue(item.StandardizedResidual, 3)));
             }
 
-            await DialogWindow.ShowMessageAsync(this, "开始平差", "间接平差计算完成。");
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("Action_RunAdjustment"),
+                Localization.Get("Dialog_AdjustmentCompleted"));
             return true;
         }
         catch (Exception exception)
         {
-            LogService.AddLog("平差失败：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "平差失败", exception.Message);
+            LogService.AddLog(Localization.Format("Log_AdjustmentFailed", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("Dialog_AdjustmentFailedTitle"),
+                exception.Message);
             return false;
         }
     }
@@ -123,8 +155,8 @@ public partial class MainWindow : Window
 
         bool shouldRun = await DialogWindow.ConfirmAsync(
             this,
-            "平差结果",
-            "当前还没有平差结果，是否立即进行平差计算？");
+            Localization.Get("ResultWindow_Title"),
+            Localization.Get("Dialog_NoResultMessage"));
 
         return shouldRun && await RunAdjustmentAsync() ? _lastResult : null;
     }
@@ -140,7 +172,7 @@ public partial class MainWindow : Window
         IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(
             new FolderPickerOpenOptions
             {
-                Title = "选择成果文件和报告文件的输出目录",
+                Title = Localization.Get("Dialog_ExportFolderTitle"),
                 AllowMultiple = false
             });
 
@@ -163,14 +195,14 @@ public partial class MainWindow : Window
                 Report.BuildReportText(DataStore.KnownPoints, DataStore.Observations, result),
                 Encoding.UTF8);
 
-            LogService.AddLog($"高程成果文件已输出：{heightPath}");
-            LogService.AddLog($"高差成果文件已输出：{surveyPath}");
-            LogService.AddLog($"平差报告已输出：{reportPath}");
+            LogService.AddLog(Localization.Format("Log_HeightFileExported", heightPath));
+            LogService.AddLog(Localization.Format("Log_SurveyFileExported", surveyPath));
+            LogService.AddLog(Localization.Format("Log_ReportFileExported", reportPath));
 
             bool shouldOpen = await DialogWindow.ConfirmAsync(
                 this,
-                "输出报告",
-                "输出完成，是否打开输出目录？");
+                Localization.Get("Action_ExportReport"),
+                Localization.Get("Dialog_ExportCompletedMessage"));
             if (shouldOpen)
             {
                 PlatformLauncher.OpenFolder(outputFolder);
@@ -178,17 +210,23 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            LogService.AddLog("输出报告失败：" + exception.Message);
-            await DialogWindow.ShowMessageAsync(this, "输出报告失败", exception.Message);
+            LogService.AddLog(Localization.Format("Log_ExportFailed", exception.Message));
+            await DialogWindow.ShowMessageAsync(
+                this,
+                Localization.Get("Dialog_ExportFailedTitle"),
+                exception.Message);
         }
     }
 
     private async void ClearData_Click(object? sender, RoutedEventArgs e)
     {
-        bool confirmed = await DialogWindow.ConfirmAsync(this, "二次确认", "确定要清空当前数据吗？");
+        bool confirmed = await DialogWindow.ConfirmAsync(
+            this,
+            Localization.Get("Dialog_ClearDataTitle"),
+            Localization.Get("Dialog_ClearDataMessage"));
         if (!confirmed)
         {
-            LogService.AddLog("用户取消清空数据。");
+            LogService.AddLog(Localization.Get("Log_ClearDataCancelled"));
             return;
         }
 
@@ -200,8 +238,8 @@ public partial class MainWindow : Window
     private async void About_Click(object? sender, RoutedEventArgs e) =>
         await DialogWindow.ShowMessageAsync(
             this,
-            "关于",
-            "水准测量间接平差程序\n使用 Avalonia 构建，支持 Windows、macOS 和 Linux。\n运行时：.NET 8");
+            Localization.Get("Menu_About"),
+            Localization.Get("Dialog_AboutMessage"));
 
     private void ClearLog_Click(object? sender, RoutedEventArgs e) => LogControl.Text = string.Empty;
 
@@ -219,8 +257,12 @@ public partial class MainWindow : Window
     private void UpdateDataStatus()
     {
         DataStatusControl.Text = DataStore.HasData
-            ? $"数据来源：{DataStore.DataSource}　已知点：{DataStore.KnownPoints.Count}　观测：{DataStore.Observations.Count}"
-            : "当前未加载数据";
+            ? Localization.Format(
+                "MainWindow_StatusData",
+                DataStore.LocalizedDataSource,
+                DataStore.KnownPoints.Count,
+                DataStore.Observations.Count)
+            : Localization.Get("MainWindow_StatusNoData");
     }
 
     private AdjustmentOptions BuildAdjustmentOptions() =>
@@ -242,5 +284,7 @@ public partial class MainWindow : Window
         };
 
     private static string FormatValue(double value, int digits) =>
-        double.IsFinite(value) ? value.ToString($"F{digits}") : "无法计算";
+        double.IsFinite(value)
+            ? value.ToString($"F{digits}")
+            : Localization.Get("Common_NotAvailable");
 }

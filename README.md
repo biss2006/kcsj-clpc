@@ -14,6 +14,15 @@ dotnet run --project kcsj.csproj
 dotnet test tests/kcsj.Tests/kcsj.Tests.csproj
 ```
 
+## 国际化
+
+界面、对话框、日志、报告与异常消息中的中文均已替换为英文语义键，所有中文和英文文案集中存放在语言资源文件中：
+
+- `Resources/Strings.resx`：英文（中性资源）
+- `Resources/Strings.zh.resx`：中文
+
+代码通过 `I18n/Localization` 提供的 `Localization.Get`、`Localization.Format` 与 `Localization.Translate` 读取文案，XAML 使用 `{loc:Loc 语义键}` 标记扩展并支持运行时刷新。主界面菜单“语言 / Language”可在中文与 English 之间切换，状态栏与界面文本会同步更新。自动化测试固定使用 `zh-CN`，保证输出断言稳定。
+
 ## 算法说明
 
 - 采用间接平差模型 `v = Bx - L`、`N = BᵀPB`、`x = N⁻¹W`

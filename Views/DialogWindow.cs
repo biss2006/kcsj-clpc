@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using kcsj.I18n;
 
 namespace kcsj.Views;
 
@@ -26,7 +27,7 @@ public sealed class DialogWindow : Window
 
         Button confirmButton = new()
         {
-            Content = "确定",
+            Content = Localization.Get("Dialog_Confirm"),
             MinWidth = 88,
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
@@ -43,7 +44,7 @@ public sealed class DialogWindow : Window
         {
             Button cancelButton = new()
             {
-                Content = "取消",
+                Content = Localization.Get("Dialog_Cancel"),
                 MinWidth = 88,
                 HorizontalContentAlignment = HorizontalAlignment.Center
             };
