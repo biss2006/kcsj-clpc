@@ -13,6 +13,8 @@ public partial class MainWindow : Window
 {
     private TextBox LogControl => this.FindControl<TextBox>("LogTextBox")!;
     private TextBlock DataStatusControl => this.FindControl<TextBlock>("DataStatusText")!;
+    private ComboBox WeightModelControl => this.FindControl<ComboBox>("WeightModelComboBox")!;
+    private ComboBox RobustMethodControl => this.FindControl<ComboBox>("RobustMethodComboBox")!;
     private LeastSquaresResult? _lastResult;
 
     public MainWindow()
@@ -70,7 +72,8 @@ public partial class MainWindow : Window
 
             _lastResult = LeastSquaresAdjustmentService.Adjust(
                 DataStore.KnownPoints,
-                DataStore.Observations);
+                DataStore.Observations,
+                BuildAdjustmentOptions());
 
             foreach ((string pointName, double elevation) in _lastResult.UnknownElevations)
             {
@@ -216,6 +219,23 @@ public partial class MainWindow : Window
             ? $"数据来源：{DataStore.DataSource}　已知点：{DataStore.KnownPoints.Count}　观测：{DataStore.Observations.Count}"
             : "当前未加载数据";
     }
+
+    private AdjustmentOptions BuildAdjustmentOptions() =>
+        new()
+        {
+            WeightModel = WeightModelControl.SelectedIndex switch
+            {
+                1 => WeightModel.StationCount,
+                2 => WeightModel.UnitWeight,
+                _ => WeightModel.Distance
+            },
+            RobustWeighting = RobustMethodControl.SelectedIndex switch
+            {
+                1 => RobustWeightingMethod.Huber,
+                2 => RobustWeightingMethod.TukeyBiweight,
+                _ => RobustWeightingMethod.None
+            }
+        };
 
     private static string FormatValue(double value, int digits) =>
         double.IsFinite(value) ? value.ToString($"F{digits}") : "无法计算";

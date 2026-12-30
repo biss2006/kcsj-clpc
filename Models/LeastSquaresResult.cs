@@ -17,6 +17,10 @@ namespace kcsj.Models
 
         public WeightModel WeightModel { get; set; } = WeightModel.Distance;
 
+        public RobustWeightingMethod RobustWeighting { get; set; } = RobustWeightingMethod.None;
+
+        public int RobustIterations { get; set; }
+
         /// <summary>
         /// 法方程条件数估计
         /// </summary>
@@ -146,7 +150,15 @@ namespace kcsj.Models
 
         public double ObservedHeightDiff { get; set; }
         public double Distance { get; set; }
+
+        /// <summary>按定权模型计算的基准权</summary>
+        public double BaseWeight { get; set; }
+
+        /// <summary>参与最终平差计算的有效权（抗差估计时为基准权乘以抗差因子）</summary>
         public double Weight { get; set; }
+
+        /// <summary>抗差权因子，未启用抗差估计时为 1</summary>
+        public double RobustWeightFactor { get; set; } = 1.0;
 
         /// <summary>
         /// 改正数 v

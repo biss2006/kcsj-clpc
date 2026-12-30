@@ -108,6 +108,39 @@ public class LeastSquaresTests
         Assert.Contains("粗差", result.Warnings[0]);
     }
 
+    [Theory]
+    [InlineData(RobustWeightingMethod.Huber)]
+    [InlineData(RobustWeightingMethod.TukeyBiweight)]
+    public void Adjust_RobustEstimation_DownweightsOutlier(RobustWeightingMethod method)
+    {
+        List<KnownPoint> known =
+        [
+            new KnownPoint("A", 0.0)
+        ];
+        List<Observation> observations = [];
+        for (int i = 0; i < 10; i++)
+        {
+            observations.Add(new Observation("A", "P", 1.0, 1.0));
+        }
+        observations.Add(new Observation("A", "P", 2.0, 1.0));
+
+        LeastSquaresResult classic =
+            LeastSquaresAdjustmentService.Adjust(known, observations);
+        LeastSquaresResult robust = LeastSquaresAdjustmentService.Adjust(
+            known,
+            observations,
+            new AdjustmentOptions { RobustWeighting = method });
+
+        Assert.True(robust.UnknownElevations["P"] < classic.UnknownElevations["P"]);
+        Assert.InRange(robust.UnknownElevations["P"], 0.999, 1.05);
+        Assert.True(robust.ObservationResults[10].RobustWeightFactor < 0.5);
+        Assert.Contains(
+            robust.Warnings,
+            warning => warning.Contains("第 11 条观测") &&
+                       (warning.Contains("降权") || warning.Contains("粗差")));
+        Assert.True(robust.RobustIterations >= 1);
+    }
+
     [Fact]
     public void Adjust_DisconnectedNetwork_ThrowsFriendlyError()
     {

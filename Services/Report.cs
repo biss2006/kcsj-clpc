@@ -14,6 +14,13 @@ namespace kcsj.Services
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
+            if (result.RobustWeighting != RobustWeightingMethod.None)
+            {
+                builder.AppendLine(
+                    $"抗差估计：{FormatRobustMethod(result.RobustWeighting)}" +
+                    $"（迭代 {result.RobustIterations} 次）");
+            }
             builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
             if (result.WeakestPoint is not null)
             {
@@ -120,6 +127,13 @@ namespace kcsj.Services
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
             builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
+            if (result.RobustWeighting != RobustWeightingMethod.None)
+            {
+                builder.AppendLine(
+                    $"抗差估计：{FormatRobustMethod(result.RobustWeighting)}" +
+                    $"（迭代 {result.RobustIterations} 次）");
+            }
             builder.AppendLine($"法方程条件数估计：{FormatScientific(result.ConditionNumber)}");
             if (result.WeakestPoint is not null)
             {
@@ -158,8 +172,8 @@ namespace kcsj.Services
 
             builder.AppendLine("六、观测改正数");
             builder.AppendLine(
-                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t权\t" +
-                "残差协因数 Qvv\t冗余度贡献 r_i\t标准化残差");
+                "序号\t起点\t终点\t观测高差(m)\t改正数(m)\t平差后高差(m)\t距离(km)\t" +
+                "基准权\t有效权\t抗差因子\t残差协因数 Qvv\t冗余度贡献 r_i\t标准化残差");
             foreach (ObservationAdjustmentResult observationResult in result.ObservationResults)
             {
                 builder.AppendLine(
@@ -167,7 +181,9 @@ namespace kcsj.Services
                     $"{observationResult.ToPoint}\t" +
                     $"{observationResult.ObservedHeightDiff:F6}\t{observationResult.Residual:F6}\t" +
                     $"{observationResult.AdjustedHeightDiff:F6}\t{observationResult.Distance:F4}\t" +
-                    $"{observationResult.Weight:F6}\t{observationResult.ResidualCofactor:F6}\t" +
+                    $"{observationResult.BaseWeight:F6}\t{observationResult.Weight:F6}\t" +
+                    $"{observationResult.RobustWeightFactor:F4}\t" +
+                    $"{observationResult.ResidualCofactor:F6}\t" +
                     $"{observationResult.RedundancyContribution:F6}\t" +
                     $"{FormatValue(observationResult.StandardizedResidual, 3)}");
             }
@@ -226,6 +242,23 @@ namespace kcsj.Services
                 }
             }
         }
+
+        private static string FormatWeightModel(WeightModel weightModel) =>
+            weightModel switch
+            {
+                WeightModel.Distance => "按距离定权 (p = 1/S)",
+                WeightModel.StationCount => "按测站数定权 (p = 1/N)",
+                WeightModel.UnitWeight => "等权 (p = 1)",
+                _ => weightModel.ToString()
+            };
+
+        private static string FormatRobustMethod(RobustWeightingMethod method) =>
+            method switch
+            {
+                RobustWeightingMethod.Huber => "Huber",
+                RobustWeightingMethod.TukeyBiweight => "Tukey 双权",
+                _ => "不启用"
+            };
 
         private static string FormatScientific(double value) =>
             double.IsFinite(value) ? value.ToString("E3") : "无法计算";

@@ -12,6 +12,13 @@ public enum WeightModel
     UnitWeight
 }
 
+public enum RobustWeightingMethod
+{
+    None,
+    Huber,
+    TukeyBiweight
+}
+
 public sealed class AdjustmentOptions
 {
     public WeightModel WeightModel { get; set; } = WeightModel.Distance;
@@ -21,4 +28,15 @@ public sealed class AdjustmentOptions
 
     /// <summary>法方程条件数估计超过该阈值时给出警告；小于等于 0 表示关闭。</summary>
     public double ConditionNumberWarningThreshold { get; set; } = 1e12;
+
+    /// <summary>抗差估计方法，默认不启用。</summary>
+    public RobustWeightingMethod RobustWeighting { get; set; } = RobustWeightingMethod.None;
+
+    public double HuberThreshold { get; set; } = 1.345;
+
+    public double TukeyThreshold { get; set; } = 4.685;
+
+    public int MaxRobustIterations { get; set; } = 20;
+
+    public double RobustConvergenceTolerance { get; set; } = 1e-8;
 }
