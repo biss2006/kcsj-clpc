@@ -274,7 +274,7 @@ namespace kcsj.Services
                 throw new ArgumentException("矩阵行数不匹配，无法求解。");
             }
 
-            (double[,] lower, double[] scales) = FactorSymmetricPositiveDefinite();
+            (double[][] lower, double[] scales) = FactorSymmetricPositiveDefinite();
             int n = RowCount;
             int columnCount = rhs.ColumnCount;
             MatrixOperations result = new MatrixOperations(n, columnCount);
@@ -286,12 +286,13 @@ namespace kcsj.Services
                 for (int i = 0; i < n; i++)
                 {
                     double value = rhs[i, column] / scales[i];
+                    double[] lowerRow = lower[i];
                     for (int k = 0; k < i; k++)
                     {
-                        value -= lower[i, k] * y[k];
+                        value -= lowerRow[k] * y[k];
                     }
 
-                    y[i] = value / lower[i, i];
+                    y[i] = value / lowerRow[i];
                 }
 
                 for (int i = n - 1; i >= 0; i--)
@@ -299,10 +300,10 @@ namespace kcsj.Services
                     double value = y[i];
                     for (int k = i + 1; k < n; k++)
                     {
-                        value -= lower[k, i] * x[k];
+                        value -= lower[k][i] * x[k];
                     }
 
-                    x[i] = value / lower[i, i];
+                    x[i] = value / lower[i][i];
                 }
 
                 for (int i = 0; i < n; i++)
@@ -319,48 +320,52 @@ namespace kcsj.Services
         /// </summary>
         public MatrixOperations InverseSymmetricPositiveDefinite()
         {
-            (double[,] lower, double[] scales) = FactorSymmetricPositiveDefinite();
+            (double[][] lower, double[] scales) = FactorSymmetricPositiveDefinite();
             int n = RowCount;
 
-            // 计算下三角矩阵 L 的逆
-            double[,] lowerInverse = new double[n, n];
+            // 计算下三角矩阵 L 的逆（仅保存下三角部分）
+            double[][] lowerInverse = new double[n][];
             for (int i = 0; i < n; i++)
             {
-                lowerInverse[i, i] = 1.0 / lower[i, i];
+                lowerInverse[i] = new double[i + 1];
+                double[] lowerRow = lower[i];
+                double[] inverseRow = lowerInverse[i];
+                inverseRow[i] = 1.0 / lowerRow[i];
 
                 for (int j = 0; j < i; j++)
                 {
                     double sum = 0;
                     for (int k = j; k < i; k++)
                     {
-                        sum += lower[i, k] * lowerInverse[k, j];
+                        sum += lowerRow[k] * lowerInverse[k][j];
                     }
 
-                    lowerInverse[i, j] = -sum / lower[i, i];
+                    inverseRow[j] = -sum / lowerRow[i];
                 }
             }
 
-            // B^-1 = (L L^T)^-1 = L^-T L^-1，再还原列尺度
+            // B^-1 = (L L^T)^-1 = L^-T L^-1，再还原列尺度；利用对称性只计算下三角
             MatrixOperations inverse = new MatrixOperations(n, n);
             for (int i = 0; i < n; i++)
             {
-                for (int j = 0; j < n; j++)
+                for (int j = 0; j <= i; j++)
                 {
                     double sum = 0;
-                    int start = Math.Max(i, j);
-                    for (int k = start; k < n; k++)
+                    for (int k = i; k < n; k++)
                     {
-                        sum += lowerInverse[k, i] * lowerInverse[k, j];
+                        sum += lowerInverse[k][i] * lowerInverse[k][j];
                     }
 
-                    inverse[i, j] = sum / (scales[i] * scales[j]);
+                    double value = sum / (scales[i] * scales[j]);
+                    inverse[i, j] = value;
+                    inverse[j, i] = value;
                 }
             }
 
             return inverse;
         }
 
-        private (double[,] Lower, double[] Scales) FactorSymmetricPositiveDefinite()
+        private (double[][] Lower, double[] Scales) FactorSymmetricPositiveDefinite()
         {
             if (RowCount != ColumnCount)
             {
@@ -369,7 +374,6 @@ namespace kcsj.Services
 
             int n = RowCount;
             double[] scales = new double[n];
-            double[,] scaled = new double[n, n];
 
             for (int i = 0; i < n; i++)
             {
@@ -387,9 +391,12 @@ namespace kcsj.Services
                 scales[i] = Math.Sqrt(diagonal);
             }
 
+            // 仅保存和使用下三角部分，减少一半对称元素的存储与计算
+            double[][] scaled = new double[n][];
             for (int i = 0; i < n; i++)
             {
-                for (int j = 0; j < n; j++)
+                scaled[i] = new double[i + 1];
+                for (int j = 0; j <= i; j++)
                 {
                     double value = values[i, j];
                     double transposeValue = values[j, i];
@@ -399,26 +406,33 @@ namespace kcsj.Services
                         throw new InvalidOperationException("矩阵包含非有限数值。");
                     }
 
-                    double tolerance = SingularTolerance * Math.Max(1.0, Math.Max(Math.Abs(value), Math.Abs(transposeValue)));
+                    double tolerance = SingularTolerance * Math.Max(
+                        1.0,
+                        Math.Max(Math.Abs(value), Math.Abs(transposeValue)));
                     if (Math.Abs(value - transposeValue) > tolerance)
                     {
                         throw new InvalidOperationException("法方程矩阵不对称。");
                     }
 
-                    scaled[i, j] = 0.5 * (value + transposeValue) / (scales[i] * scales[j]);
+                    scaled[i][j] = 0.5 * (value + transposeValue) / (scales[i] * scales[j]);
                 }
             }
 
-            double[,] lower = new double[n, n];
+            double[][] lower = new double[n][];
 
             for (int i = 0; i < n; i++)
             {
+                lower[i] = new double[i + 1];
+                double[] scaledRow = scaled[i];
+                double[] lowerRow = lower[i];
+
                 for (int j = 0; j <= i; j++)
                 {
-                    double sum = scaled[i, j];
+                    double sum = scaledRow[j];
+                    double[] lowerJ = lower[j];
                     for (int k = 0; k < j; k++)
                     {
-                        sum -= lower[i, k] * lower[j, k];
+                        sum -= lowerRow[k] * lowerJ[k];
                     }
 
                     if (i == j)
@@ -429,11 +443,11 @@ namespace kcsj.Services
                                 "法方程矩阵奇异或接近奇异，水准网可能存在秩亏或观测条件不足。");
                         }
 
-                        lower[i, i] = Math.Sqrt(sum);
+                        lowerRow[i] = Math.Sqrt(sum);
                     }
                     else
                     {
-                        lower[i, j] = sum / lower[j, j];
+                        lowerRow[j] = sum / lowerJ[j];
                     }
                 }
             }
