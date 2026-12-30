@@ -1,0 +1,140 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: win-arm64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-latest
+          - rid: osx-x64
+            os: macos-latest
+          - rid: osx-arm64
+            os: macos-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish ${{ matrix.rid }}
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+          RID: ${{ matrix.rid }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${REF_TYPE}" == "tag" ]]; then
+            version="${REF_NAME#v}"
+          else
+            version="0.0.0-dev.${SHORT_SHA:0:7}"
+          fi
+
+          dotnet publish ./kcsj.csproj \
+            --configuration Release \
+            --runtime "${RID}" \
+            --self-contained true \
+            --output "publish/${RID}" \
+            -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:DebugType=None \
+            -p:Version="${version}"
+
+      - name: Upload publish output
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: publish/${{ matrix.rid }}
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    name: Package and release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download publish outputs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          path: publish
+
+      - name: Package release files
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+
+          for rid in win-x64 win-arm64; do
+            test -f "publish/${rid}/kcsj.exe"
+            cp "publish/${rid}/kcsj.exe" "dist/kcsj-${TAG_NAME}-${rid}.exe"
+          done
+
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64; do
+            test -d "publish/${rid}"
+            chmod +x "publish/${rid}/kcsj"
+            tar -czf "dist/kcsj-${TAG_NAME}-${rid}.tar.gz" \
+              -C "publish/${rid}" .
+          done
+
+          (
+            cd dist
+            sha256sum kcsj-* > SHA256SUMS.txt
+          )
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          args=(--title "${TAG_NAME}" --generate-notes)
+          if [[ "${TAG_NAME#v}" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" dist/* --clobber
+          else
+            gh release create "${TAG_NAME}" dist/* "${args[@]}"
+          fi

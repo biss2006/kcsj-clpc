@@ -20,9 +20,15 @@ dotnet publish kcsj.csproj -c Release -r osx-x64 --self-contained false
 
 如需不依赖目标计算机预装 .NET，将 `--self-contained false` 改为 `--self-contained true`。
 
-## 自动发布
+## 自动构建与发布
 
-推送以 `v` 开头的版本标签会触发 Gitea Actions，自动生成 Windows、Linux 和 macOS 的 x64 自包含发布包及 SHA-256 校验文件。
+项目使用 GitHub Actions 自动构建以下平台的自包含发布包：
+
+- Windows：`win-x64`、`win-arm64`
+- Linux：`linux-x64`、`linux-arm64`
+- macOS：`osx-x64`（Intel）、`osx-arm64`（Apple Silicon）
+
+推送到 `master`/`main` 分支、提交或更新拉取请求以及手动触发工作流时，会自动构建各平台并上传构建产物。推送以 `v` 开头的版本标签会额外创建 GitHub Release，包含各平台发布包及 `SHA256SUMS.txt` 校验文件。
 
 正式版本使用不带预发布后缀的标签：
 
