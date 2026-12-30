@@ -13,7 +13,7 @@ namespace kcsj.Services
             builder.AppendLine($"观测数：{result.ObservationCount}");
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
-            builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"单位权中误差：{FormatSigma0(result)}");
             builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
             if (result.RobustWeighting != RobustWeightingMethod.None)
             {
@@ -126,7 +126,7 @@ namespace kcsj.Services
             builder.AppendLine($"观测数：{result.ObservationCount}");
             builder.AppendLine($"未知点数：{result.UnknownCount}");
             builder.AppendLine($"多余观测数：{result.Redundancy}");
-            builder.AppendLine($"单位权中误差：{FormatValue(result.Sigma0, 6)}");
+            builder.AppendLine($"单位权中误差：{FormatSigma0(result)}");
             builder.AppendLine($"定权方式：{FormatWeightModel(result.WeightModel)}");
             if (result.RobustWeighting != RobustWeightingMethod.None)
             {
@@ -273,6 +273,23 @@ namespace kcsj.Services
 
                 builder.AppendLine();
             }
+        }
+
+        private static string FormatSigma0(LeastSquaresResult result)
+        {
+            if (!double.IsFinite(result.Sigma0))
+            {
+                return "无法计算";
+            }
+
+            string unit = result.WeightModel switch
+            {
+                WeightModel.Distance => "m/√km",
+                WeightModel.StationCount => "m/√测站",
+                _ => "m"
+            };
+
+            return $"{result.Sigma0:F6} {unit}";
         }
 
         private static string FormatWeightModel(WeightModel weightModel) =>

@@ -23,6 +23,8 @@ public class ReportTests
         string report = Report.BuildReportText(known, observations, result);
 
         Assert.Contains("定权方式：按距离定权", report);
+        Assert.Contains("单位权中误差：", report);
+        Assert.Contains("m/√km", report);
         Assert.Contains("八、未知点高程协方差矩阵 (m²)", report);
         Assert.Contains("P", report);
         Assert.Contains("0.00250000", report);
